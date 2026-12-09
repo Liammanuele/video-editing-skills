@@ -1,0 +1,15 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+body{margin:0;width:1080px;background:#8dcbeb;background-image:radial-gradient(rgba(255,255,255,.4) 7px,transparent 7.5px);background-size:52px 52px;font-family:sans-serif}
+.g{display:flex;flex-wrap:wrap;gap:10px;padding:16px}.c{width:200px;text-align:center;font-size:14px;color:#22232b}.c div{width:200px;height:200px}
+.guy{width:200px;height:313px}
+</style></head><body><div class="g" id="g"></div>
+<script type="module">
+import { PROPS, guy } from './props.js';
+const g = document.getElementById('g');
+const add = (name, html, cls = '') => { g.insertAdjacentHTML('beforeend', `<div class="c"><div class="${cls}">${html}</div>${name}</div>`); };
+for (const [f, p] of [['neutral', 'stand'], ['shock', 'armsup'], ['happy', 'cheer'], ['worried', 'think'], ['sad', 'shrug']]) add(`guy ${f}/${p}`, guy({ face: f, pose: p }), 'guy');
+const demo = { fridge: [{ door: 0 }, { door: 1 }, { door: 1, rot: 1 }], phone: [{ screen: 0 }, { screen: 1, battery: .05 }], thermometer: [{ level: .7 }], faucet: [{ flow: 0, t: .3 }, { flow: 1 }],
+  bucket: [{ fill: 0 }, { fill: .6 }], flashlight: [{ on: 1 }], fan: [{}], battery: [{ level: .1 }], wifi: [{ off: 0 }], box: [{ open: .6 }], bag: [{}], bottle: [{}], plant: [{ wilt: 0 }, { wilt: 1 }], clock: [{ h: 2, m: 30 }], bulb: [{ on: 1 }], bed: [{}] };
+for (const [k, list] of Object.entries(demo)) for (const o of list) add(`${k} ${JSON.stringify(o)}`, PROPS[k](o));
+window.READY = true;
+</script></body></html>

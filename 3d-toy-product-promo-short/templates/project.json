@@ -1,0 +1,11 @@
+{
+ "title": "ชื่อสินค้า",
+ "voice": {"voice_id": "cgSgspJ2msm6clMCkdW9", "model_id": "eleven_v4", "settings": {"stability": 0.5, "similarity_boost": 0.75, "style": 0.6, "speed": 1.1}},
+ "atempo": 1.1, "lead": 0.2, "gap": 0.08, "tail": 1.9,
+ "highlights": ["คำสีเหลืองของประโยค 1", "ประโยค 2", "..."],
+ "splits": {},
+ "whoosh_cuts": [2,3,4,5,6,7,8,9,10,11,12,13],
+ "riser_into": 4,
+ "sfx": [["ding", 0.0], ["hollow-hit", "C3.0"], ["click", "C5.0"], ["breast-twitch", "C2.1"], ["awkward-spring", "C11.3"], ["pokeball", "C12.2"]],
+ "sfx_repeat": []
+}

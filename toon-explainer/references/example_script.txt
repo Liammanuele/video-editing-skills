@@ -1,0 +1,31 @@
+GOOJODOQ FB058 — c_toon_explainer "พี่การ์ตูนอธิบาย" (Thai, 9:16, 42.4 s)
+Remake of styles\s5_presenter: SAME script, voice, cut timing and presenter. Only the top-half infographics were rebuilt.
+Voice: ElevenLabs eleven_v3, voice b4vqHPFcFt5Q1FqfFhVe (reused as-is, not regenerated)
+Angle: pain (missed calls, phone in the bag) -> watch on the wrist. Presenter = friend recommending.
+
+# | shot   | on screen (toon board, new)                                                        | subtitle (spoken differently in [say])
+1 | hook   | x-ray bag, phone ringing at the bottom; red missed-call badge 2->3 + 3 caller chips | สายสำคัญเข้า ตอนมือถืออยู่ก้นกระเป๋า ทุกที!
+2 | hook   | bag slides out; cartoon forearm slides in with watch showing incoming call + pill   | เลยย้ายมาไว้บนข้อมือแทนเลย
+3 | reveal | big cut-out, depth shadow, push-in; 4 callouts on real parts; name slam            | สมาร์ทวอทช์ GOOJODOQ FB058  [say: สมาร์ทวอทช์ กูโจด็อก รุ่น เอฟ-บี-ศูนย์-ห้า-แปด]
+4 | call   | call UI on the watch screen (rings pulse) -> tap green -> talking timer + voice bars;| สายเข้า กดรับจากข้อมือ คุยผ่านบลูทูธได้เลย
+  |        | Bluetooth link animates to "มือถือในกระเป๋า" card; chip "บลูทูธ 5.3"                |
+5 | chat   | 3 chat bubbles burst out of the watch, badge 1->3; "no phone" stamp                | แชทเด้งก็เห็นทันที ไม่ต้องควักมือถือ  [say: ข้อความแชทเด้ง ...]
+6 | screen | diagonal drawn across the watch screen, 2.01″ big, ruler slides to ≈5.1 ซม.;      | จอใหญ่ 2.01 นิ้ว ยกข้อมือปุ๊บ จอติดเอง  [say: จอใหญ่ สองจุดศูนย์หนึ่งนิ้ว ...]
+  |        | then screen goes dark, wrist-raise diagram, screen lights + glow, pill "จอติดเอง"   |
+7 | fit    | 3 tiles with progress rings + rolling counters (ก้าว / แคลอรี่ / ระยะทาง) + week bars | นับก้าว แคลอรี่ ระยะทาง ให้ทุกวัน  [say: นับก้าวเดิน ...]
+8 | fit    | "120+" counter + 6×3 grid of sport pictograms popping in                           | โหมดกีฬามีกว่า 120 แบบ  [say: มีโหมดกีฬา กว่าร้อยยี่สิบแบบ]
+9 | sleep  | sleep chart (ตื่น / หลับตื้น / หลับลึก) building 23:00 -> 07:00                     | ตื่นมาก็ดูการนอนของเมื่อคืนได้
+10| faces  | watch face cycling every 0.28 s + 8 face thumbnails + "100+ แบบ" counter          | หน้าปัดเปลี่ยนได้เกิน 100 แบบ  [say: ...เกินร้อยแบบ]
+11| colors | 4 real colour cut-outs; carousel moves to each colour on its name; swatch dots     | มี 4 สี ให้เลือก ดำ เงิน ทอง โรสโกลด์  [say: มีสี่สี ให้เลือกนะ ...]
+12| batt   | battery cell fills, 0->700 mAh; 15-day calendar fills (1–8 solid, 9–15 light)     | แบต 700mAh อยู่ได้ราว 8–15 วัน  [say: แบตเจ็ดร้อยมิลลิแอมป์ ...]
+13| batt   | honest compare: "ใช้น้อย" bar to 15 วัน vs "เปิดจอบ่อย" bar shrinking to 8 วัน      | แต่บอกตรงๆ เปิดจอบ่อย แบตก็หมดไวขึ้นนะ  [say: ...ถ้าเปิดหน้าจอบ่อยๆ...]
+14| charge | watch back with 2 pins; magnetic puck slides in and snaps, magnet arcs, battery charging, | หมดก็แค่แปะที่ชาร์จแม่เหล็ก  [say: หมดก็แค่ แปะที่ชาร์จ แบบแม่เหล็ก]
+  |        | "ชาร์จราว 3.5 ชม." + "แม่เหล็ก 2 ขา"                                                 |
+15| end    | black/silver/gold line-up + recap chips (รับสาย / แชทเด้ง / 120+ กีฬา / 8–15 วัน) + basket tap | ใครพลาดสายบ่อย กดตะกร้าดูสีที่ชอบได้เลย
+
+Facts used (all from the TikTok Shop listing, src\spec_page.png / desc_page.png): 2.01" screen, aluminium-alloy frame, strap 22 mm,
+Bluetooth 5.3, 120+ sport modes, steps/calories/distance, sleep tracking, 700mAh, 8–15 days, charge ~3.5 h, 2-pin magnetic charger.
+5.1 cm = 2.01 in converted. Numbers on the example screens (8,452 steps, 326 kcal, 6.1 km, call timer, sleep chart) are illustrative UI, not claims.
+Compliance: no price, no waterproof claim, no health/medical claims (sleep = "ดูการนอน" only); honest touch = battery depends on use.
+Music: quirky_funky (Pixabay Content License). SFX: local library + synthesized buzz.
+Build: fb058\ (genhaha-presenter-explainer project + toon.js) -> node explainer.mjs render --project fb058 -> python mix_audio.py

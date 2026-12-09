@@ -1,0 +1,18 @@
+{ "dur": 64.5,
+  "fluor": [[0, 5.9], [5.9, 8.6], [12.95, 14.95], [36.05, 37.85]],
+  "events": [
+    {"t": 6.4, "type": "pop"}, {"t": 8.85, "type": "pop"}, {"t": 9.2, "type": "pop"}, {"t": 9.55, "type": "pop"}, {"t": 9.9, "type": "pop"}, {"t": 10.25, "type": "pop"},
+    {"t": 13.05, "type": "pop"}, {"t": 13.0, "type": "footsteps", "d": 1.9}, {"t": 13.0, "type": "wheels", "d": 1.9},
+    {"t": 15.25, "type": "pop"}, {"t": 15.85, "type": "pop"}, {"t": 16.15, "type": "pop"}, {"t": 16.45, "type": "pop"},
+    {"t": 18.35, "type": "pop"}, {"t": 18.75, "type": "pop"}, {"t": 25.9, "type": "clink"},
+    {"t": 27.3, "type": "paper"}, {"t": 28.15, "type": "marker"},
+    {"t": 30.4, "type": "pop"}, {"t": 30.65, "type": "pop"}, {"t": 31.25, "type": "pop"}, {"t": 33.25, "type": "pop"}, {"t": 33.5, "type": "pop"},
+    {"t": 33.2, "type": "ticks", "d": 2.8}, {"t": 36.15, "type": "pop"},
+    {"t": 38.5, "type": "paper"}, {"t": 39.6, "type": "paper"}, {"t": 40.75, "type": "pencil"},
+    {"t": 44.0, "type": "pop"}, {"t": 45.2, "type": "knock"}, {"t": 45.6, "type": "knock"}, {"t": 46.0, "type": "knock"},
+    {"t": 47.0, "type": "drone", "d": 2.8}, {"t": 49.85, "type": "heartbeat", "d": 1.85},
+    {"t": 51.8, "type": "buzz", "d": 1.3}, {"t": 53.65, "type": "msg"}, {"t": 56.5, "type": "msg"},
+    {"t": 57.6, "type": "riser", "d": 2.1}, {"t": 58.75, "type": "creak"}, {"t": 59.72, "type": "hit"}
+  ],
+  "music": {"duck": [[43.9, 47.0, 0.35]], "cut": 59.6}
+}

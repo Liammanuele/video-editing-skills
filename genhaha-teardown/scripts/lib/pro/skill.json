@@ -1,0 +1,8 @@
+{
+  "id": "genhaha-teardown",
+  "var": "TD",
+  "driver": "teardown",
+  "prefix": "TD",
+  "images": false,
+  "imageWhy": "the picture is drawn from code (an engineering drawing painted by code on a 2D canvas)"
+}

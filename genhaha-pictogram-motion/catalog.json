@@ -1,0 +1,13 @@
+{
+  "_comment": "Catalog row for scripts/publish-skill.mjs (D1 vids-mcp-db -> skills). All text Thai + English. mode: local (runs on the user's computer). access: free. style: pictogram-motion. sort: list order.",
+  "name": "การ์ดพิกโตแกรมตัดตามบีต แฟลชการ์ดบนกริดลายวงกลม (Pictogram motion)",
+  "name_en": "Pictogram motion: flash cards on a pattern grid (free)",
+  "summary": "ทำคลิปอธิบายแนวตั้ง 9:16 แบบแฟลชการ์ด การ์ดละหนึ่งเรื่อง พื้นหลังกริดลายวงกลมห้าโทนที่ขยับตามบีต พิกโตแกรมไร้หน้า 61 แบบวาดจากโค้ด การ์ด 9 แบบ (หัวเรื่อง นับจำนวน เทียบ เส้นทาง 1 ใน 10 ไทม์ไลน์ ก่อน-หลัง ตัวเลขใหญ่ กำแพงไอคอน) พาเลต 4 ชุด ตัวเลขทุกตัวต้องมีที่มาหรือป้ายตัวอย่างสมมติ ซับคาราโอเกะ เสียงพากย์ไทยฟรี (edge-tts) ฟรีสำหรับทุกคนบนเครื่องคุณ ไม่ต้องมี API key",
+  "summary_en": "Make vertical 9:16 flash-card explainers: one card per idea on a five-tone circle-pattern grid that hops on the beat, with 61 faceless pictograms drawn in code. 9 card types (title, count, compare, route, 1-in-10, timeline, before/after, big number, icon wall), 4 palettes, grid transitions. Every number carries a source or a made-up-example label. Karaoke subtitles, a free edge-tts voice. Free for everyone on your computer, no API key",
+  "kind": "skill",
+  "style": "pictogram-motion",
+  "access": "free",
+  "mode": "local",
+  "sort": 95,
+  "active": 0
+}

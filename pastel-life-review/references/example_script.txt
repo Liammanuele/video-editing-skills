@@ -1,0 +1,26 @@
+GOOJODOQ FB058 — style A "ป้ายยาไลฟ์สไตล์พาสเทล" (Pastel Life Review) — ~39.9 s
+Angle: mom calls 5 times, phone at the bottom of the bag -> the watch buzzes on the wrist -> now I answer on the first ring.
+Voice: ElevenLabs eleven_v4, voice Mind gbZNaSxK771GgOTJIKRB, 6 grouped requests (one per sentence group), inner pauses > 0.26 s cut to 0.18 s, atempo 1.10.
+
+#   | time        | shot                                              | spoken (VO)                          | on screen
+1   | 0.00-3.53   | Veo: phone ringing in tote bag, push-in            | แม่โทรมาห้าสาย / แต่เราไม่ได้ยินสักสายเลย | แม่โทรมา 5 สาย + missed-call card counting 1->5, bubble ไม่ได้ยินสักสาย!
+2   | 3.53-5.40   | Veo: same woman walking, tote bag                   | เพราะมือถือจมอยู่ก้นกระเป๋า            | มือถือจม / ก้นกระเป๋า
+3   | 5.40-7.07   | Veo: raises wrist at desk                          | เลยลองใส่นาฬิกาตัวนี้ค่ะ                | เลยลองใส่ตัวนี้
+4   | 7.07-9.59   | SHOWCASE reveal: watch swings in, light sweep      | กูโจด็อก เอฟ-บี-ศูนย์-ห้า-แปด          | GOOJODOQ / FB058
+5   | 9.59-11.71  | Veo: cafe, watch buzzes, surprised (shake)          | สายเข้าปุ๊บ ข้อมือสั่นเลย               | สายเข้า ข้อมือสั่น + incoming-call card
+6   | 11.71-14.15 | Veo: cafe, answers, talks into watch                | กดรับ คุยผ่านนาฬิกาได้เลย              | คุยผ่านนาฬิกาได้ + stamp คุยผ่านบลูทูธ
+7   | 14.15-15.94 | SHOWCASE chat: chat cards slide up on the screen    | แชทเด้งมาก็เห็นทันที                   | แชทเด้ง เห็นทันที + bubble ติ๊ง!
+8   | 15.94-18.01 | SHOWCASE screen: push-in, corner brackets, diagonal | จอใหญ่สองจุดศูนย์หนึ่งนิ้ว               | จอใหญ่ 2.01 นิ้ว + pill 2.01"
+9   | 18.01-20.75 | Veo: walking, checks watch, smiles                  | นับก้าว แคลอรี่ ระยะทางครบ               | 3 stat pills counting up
+10  | 20.75-22.76 | SHOWCASE sport: sport names cycle, ring, timer      | มีโหมดกีฬาร้อยยี่สิบกว่าแบบ              | โหมดกีฬา 120+ + scrolling sport chips
+11  | 22.76-24.64 | SHOWCASE sleep (night bg): sleep bars grow          | ตอนนอนก็ดูการนอนได้ด้วย                 | ตอนนอน ดูการนอนได้
+12  | 24.64-26.66 | SHOWCASE faces: 6 faces swipe on the screen         | หน้าปัดเปลี่ยนได้เป็นร้อยแบบ              | เปลี่ยนหน้าปัดได้ + counter 0->100+ แบบ
+13  | 26.66-28.77 | SHOWCASE battery: fills 0->100 %, 15 day dots       | แบตอยู่ได้ราวแปดถึงสิบห้าวัน              | แบตอยู่ได้ 8–15 วัน, 700mAh
+14  | 28.77-30.85 | SHOWCASE charge: magnetic puck rises + snaps        | ชาร์จแม่เหล็ก แปะปุ๊บติดเลย               | ชาร์จแม่เหล็ก + bubble แปะปุ๊บ ติดเลย!
+15  | 30.85-32.36 | SHOWCASE colours: 4 real cut-outs fan out           | มีให้เลือกสี่สีด้วยนะ                    | มีให้เลือก 4 สี + labels
+16  | 32.36-35.39 | Veo: cafe, talking happily (punch-in)               | ตอนนี้แม่โทรมา / เรารับตั้งแต่สายแรกเลย   | ตอนนี้แม่โทรมา / รับตั้งแต่สายแรก + stamp รับสายแรก!
+17  | 35.39-37.43 | Veo: walking, smiling, tote bag                     | ใครมือถือชอบจมกระเป๋าเหมือนเรา           | มือถือชอบ จมกระเป๋า? + bubble เหมือนเราไหม~
+18  | 37.43-39.86 | star wipe -> CTA card (rose gold + black)           | ไปกดดูในตะกร้าได้เลยค่ะ                 | กดดูในตะกร้า + pink cart button
+
+Compliance: only given facts (2.01" screen, BT calls, chat alerts, steps/kcal/distance, 120+ sport modes, sleep, 100+ faces, 700mAh 8–15 days, magnetic charging, 4 colours). No price, no waterproof, no health claim ("ดูการนอน" only). One CTA (basket).
+On-screen numbers inside the recreated watch UI (8,214 steps, 7 h 32 min sleep...) are demo screen content, not claims.

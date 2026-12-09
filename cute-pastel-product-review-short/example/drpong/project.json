@@ -1,0 +1,405 @@
+{
+ "title": "Dr.PONG วิตามินบี รีวิว",
+ "fps": 30,
+ "src_dir": "src",
+ "vo": "vo_tight.wav",
+ "lines": "lines_tight.json",
+ "tail": 0.9,
+ "keytimes": {
+  "collab": 8.21,
+  "B1": 12.75,
+  "B6": 13.47,
+  "B12": 14.07,
+  "ซื้อ": 18.12,
+  "ทานได้": 21.39,
+  "น่ารัก": 24.41,
+  "วันละ": 25.97,
+  "ไปกด": 29.02
+ },
+ "cuts": [
+  "0",
+  "L0:0.45",
+  "L1:-0.12",
+  "L1:0.45",
+  "L2:0.05",
+  "L2:0.5",
+  "L3:0",
+  "L3:0.30",
+  "L3:0.75",
+  "L4:0",
+  "L5:0",
+  "L6:0",
+  "L7:0",
+  "L8:0"
+ ],
+ "shots": [
+  {
+   "src": "desk",
+   "in": 0.0,
+   "out": 2.2,
+   "note": "hook: box+bottle on desk, laptop behind"
+  },
+  {
+   "src": "desk",
+   "in": 2.4,
+   "out": 5.25,
+   "note": "hand lifts bottle"
+  },
+  {
+   "src": "box",
+   "in": 0.05,
+   "out": 1.7,
+   "note": "box front (brand)"
+  },
+  {
+   "src": "bottle",
+   "in": 0.0,
+   "out": 2.45,
+   "note": "label close-up B1-6-12"
+  },
+  {
+   "src": "box",
+   "in": 1.7,
+   "out": 3.05,
+   "zoom": "punch",
+   "cx": 0.42,
+   "cy": 0.3,
+   "amount": 0.22,
+   "note": "collab header punch-in"
+  },
+  {
+   "src": "box",
+   "in": 9.55,
+   "out": 10.65,
+   "note": "box front again (fans line)"
+  },
+  {
+   "src": "box",
+   "in": 4.4,
+   "out": 6.0,
+   "note": "back label"
+  },
+  {
+   "src": "box",
+   "in": 7.95,
+   "out": 9.2,
+   "note": "B1/B6/B12 side + stamps"
+  },
+  {
+   "src": "bottle",
+   "in": 9.4,
+   "out": 11.2,
+   "note": "capsules in palm (one capsule = all)"
+  },
+  {
+   "src": "box",
+   "in": 5.8,
+   "out": 7.7,
+   "zoom": "push",
+   "cx": 0.66,
+   "cy": 0.72,
+   "from": 1.08,
+   "to": 1.38,
+   "note": "push to FDA number"
+  },
+  {
+   "src": "bottle",
+   "in": 2.6,
+   "out": 6.5,
+   "note": "open the cap (30 caps line)"
+  },
+  {
+   "src": "bottle",
+   "in": 6.6,
+   "out": 9.3,
+   "note": "pour pink capsules"
+  },
+  {
+   "src": "bottle",
+   "in": 11.3,
+   "out": 13.2,
+   "note": "bottle + palm (1 a day)"
+  },
+  {
+   "src": "bottle",
+   "in": 13.4,
+   "out": 16.3,
+   "note": "CTA: box on desk"
+  }
+ ],
+ "overlays": [
+  {
+   "type": "title",
+   "t0": 0,
+   "t1": "cut2",
+   "l1": "สายทำงานหน้าจอ",
+   "l2": [
+    [
+     "ต้องมี",
+     false
+    ],
+    [
+     "ติดโต๊ะ!",
+     true
+    ]
+   ],
+   "size2": 110,
+   "x": 540,
+   "y": 300
+  },
+  {
+   "type": "title",
+   "t0": "cut2",
+   "t1": "cut4",
+   "l1": "",
+   "l2": [
+    [
+     "Dr.PONG",
+     true
+    ]
+   ],
+   "size2": 112,
+   "x": 540,
+   "y": 250
+  },
+  {
+   "type": "caption",
+   "t0": "cut2+0.1",
+   "t1": "cut4",
+   "text": "บีคอมเพล็กซ์ 1-6-12",
+   "size": 60,
+   "x": 560,
+   "y": 360
+  },
+  {
+   "type": "note",
+   "t0": "k:collab-0.1",
+   "t1": "cut6",
+   "lines": [
+    "คอลแลบ",
+    "ปอนด์ ภูวิน"
+   ],
+   "x": 820,
+   "y": 1480
+  },
+  {
+   "type": "caption",
+   "t0": "cut6",
+   "t1": "cut9",
+   "text": "วิตามิน B1  B6  B12 ครบในเม็ดเดียว"
+  },
+  {
+   "type": "stamp",
+   "t0": "k:B1",
+   "t1": "cut8",
+   "text": "B1",
+   "x": 230,
+   "y": 1460
+  },
+  {
+   "type": "stamp",
+   "t0": "k:B6",
+   "t1": "cut8",
+   "text": "B6",
+   "x": 540,
+   "y": 1460
+  },
+  {
+   "type": "stamp",
+   "t0": "k:B12",
+   "t1": "cut8",
+   "text": "B12",
+   "x": 850,
+   "y": 1460
+  },
+  {
+   "type": "caption",
+   "t0": "cut9",
+   "t1": "cut10",
+   "text": "มีเลข อย. ชัดเจน"
+  },
+  {
+   "type": "bubble",
+   "t0": "k:ซื้อ",
+   "t1": "cut10",
+   "text": "ซื้อได้สบายใจ",
+   "size": 48,
+   "x": 300,
+   "y": 520
+  },
+  {
+   "type": "caption",
+   "t0": "cut10",
+   "t1": "cut11",
+   "text": "1 กระปุก 30 แคปซูล"
+  },
+  {
+   "type": "bubble",
+   "t0": "k:ทานได้",
+   "t1": "cut11",
+   "text": "ทานได้ทั้งเดือน!",
+   "fill": [
+    255,
+    225,
+    236
+   ],
+   "x": 760,
+   "y": 420
+  },
+  {
+   "type": "caption",
+   "t0": "cut11",
+   "t1": "cut12",
+   "text": "แคปซูลสีชมพู"
+  },
+  {
+   "type": "bubble",
+   "t0": "k:น่ารัก",
+   "t1": "cut12",
+   "text": "น่ารักมาก!",
+   "size": 52,
+   "x": 760,
+   "y": 430
+  },
+  {
+   "type": "caption",
+   "t0": "cut12",
+   "t1": "cut13",
+   "text": "วันละ 1 แคปซูล พร้อมมื้ออาหาร"
+  },
+  {
+   "type": "stamp",
+   "t0": "k:วันละ",
+   "t1": "cut13",
+   "text": "1",
+   "x": 860,
+   "y": 520
+  },
+  {
+   "type": "caption",
+   "t0": "cut13+0.05",
+   "t1": "end",
+   "text": "พิกัดในตะกร้า",
+   "size": 64,
+   "x": 540,
+   "y": 900
+  }
+ ],
+ "starwipe": "cut12",
+ "sparkles": [
+  {
+   "t0": 0,
+   "t1": "cut4",
+   "pts": [
+    [
+     170,
+     230,
+     46
+    ],
+    [
+     905,
+     320,
+     38
+    ],
+    [
+     230,
+     400,
+     26
+    ],
+    [
+     860,
+     200,
+     22
+    ]
+   ]
+  },
+  {
+   "t0": "cut13",
+   "t1": "end",
+   "pts": [
+    [
+     300,
+     860,
+     40
+    ],
+    [
+     790,
+     950,
+     34
+    ],
+    [
+     720,
+     820,
+     22
+    ]
+   ]
+  }
+ ],
+ "music": {
+  "bpm": 92,
+  "gain": 0.2
+ },
+ "cues": [
+  {
+   "t": 0,
+   "sound": "ding"
+  },
+  {
+   "t": "cut2",
+   "sound": "riser"
+  },
+  {
+   "t": "cut2",
+   "sound": "whoosh"
+  },
+  {
+   "t": "cut4",
+   "sound": "breast-twitch"
+  },
+  {
+   "t": "cut6",
+   "sound": "whoosh"
+  },
+  {
+   "t": "k:B1",
+   "sound": "click"
+  },
+  {
+   "t": "k:B6",
+   "sound": "click"
+  },
+  {
+   "t": "k:B12",
+   "sound": "click"
+  },
+  {
+   "t": "cut9",
+   "sound": "whoosh"
+  },
+  {
+   "t": "cut10",
+   "sound": "whoosh"
+  },
+  {
+   "t": "k:น่ารัก",
+   "sound": "pokeball"
+  },
+  {
+   "t": "cut12",
+   "sound": "whoosh"
+  },
+  {
+   "t": "k:วันละ",
+   "sound": "click"
+  },
+  {
+   "t": "cut13",
+   "sound": "whoosh"
+  },
+  {
+   "t": "L8:1+0.05",
+   "sound": "awkward-spring",
+   "gain": 0.4
+  }
+ ]
+}

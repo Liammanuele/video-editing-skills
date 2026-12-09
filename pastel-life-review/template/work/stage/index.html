@@ -1,0 +1,318 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:KB;src:url(../assets/fonts/Kanit-Bold.ttf)}
+@font-face{font-family:KS;src:url(../assets/fonts/Kanit-SemiBold.ttf)}
+@font-face{font-family:KX;src:url(../assets/fonts/Kanit-ExtraBold.ttf)}
+html,body{margin:0;padding:0;width:1080px;height:1920px;overflow:hidden;background:#000}
+#root{position:absolute;left:0;top:0;width:1080px;height:1920px;overflow:hidden}
+#base{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:50% 50%}
+#scene,#ov{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.abs{position:absolute}
+.bg{position:absolute;inset:0;background:
+  radial-gradient(900px 700px at 20% 15%,#fff2f8 0%,rgba(255,242,248,0) 70%),
+  radial-gradient(800px 900px at 90% 80%,#efe0ff 0%,rgba(239,224,255,0) 70%),
+  linear-gradient(170deg,#ffc9e0 0%,#f8c6e4 45%,#dcc8ff 100%)}
+.bg.night{background:radial-gradient(700px 600px at 70% 20%,#8d77c9 0%,rgba(141,119,201,0) 70%),linear-gradient(175deg,#3c3170 0%,#5b4a96 55%,#8a6fb8 100%)}
+.dots{position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.55) 3px,transparent 3.5px);background-size:46px 46px;opacity:.45}
+.bok{position:absolute;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.75),rgba(255,255,255,0) 70%)}
+.cap{position:absolute;left:120px;width:840px;text-align:center;font-family:KB;color:#fff;line-height:1.18;
+  text-shadow:0 0 3px rgba(45,18,40,.85),0 3px 10px rgba(45,18,40,.65),0 10px 28px rgba(45,18,40,.35)}
+.k{color:#ff7fb8;-webkit-text-stroke:7px #fff;paint-order:stroke fill;text-shadow:0 0 3px rgba(45,18,40,.55),0 6px 18px rgba(45,18,40,.55)}
+.sc .cap{text-shadow:0 0 2px rgba(120,40,95,.95),0 6px 0 #e98bbb,0 12px 26px rgba(110,40,90,.45)}
+.sc .k{text-shadow:0 6px 0 #c9a0ff,0 12px 26px rgba(110,40,90,.4)}
+.ondark .k{-webkit-text-stroke:7px #fff}
+.pill{position:absolute;font-family:KS;border-radius:999px;background:#fff;color:#e8589a;box-shadow:0 10px 30px rgba(120,40,90,.22);white-space:nowrap}
+.card{position:absolute;background:rgba(255,255,255,.96);border-radius:44px;box-shadow:0 18px 50px rgba(90,30,70,.28);font-family:KS;color:#4a2a42}
+.bubble{position:absolute;font-family:KB;color:#e2468f;background:#fff;border-radius:46px;padding:18px 40px 22px;box-shadow:0 12px 34px rgba(90,30,70,.3);white-space:nowrap}
+.bubble:after{content:"";position:absolute;left:var(--tx,50%);bottom:-26px;margin-left:-20px;border:20px solid transparent;border-top:26px solid #fff;border-bottom:0}
+.stamp{position:absolute;display:flex;align-items:center;justify-content:center;font-family:KB;color:#ff5fa8;text-align:center;line-height:1.05}
+.screen{position:absolute;left:498px;top:163px;width:352px;height:570px;border-radius:56px;background:#07070c;overflow:hidden;font-family:KS;color:#fff}
+.wimg{position:absolute;left:0;top:0;display:block}
+</style></head>
+<body><div id="root"><img id="base"><div id="scene"></div><div id="ov"></div></div>
+<script src="timeline.js"></script>
+<script>
+const TL=window.TL, P=TL.phrases;
+const ps=i=>P[i].start, pe=i=>P[i].end;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const lerp=(a,b,u)=>a+(b-a)*u;
+const prog=(t,t0,d)=>cl((t-t0)/d);
+const oC=u=>1-Math.pow(1-u,3);
+const ioS=u=>-(Math.cos(Math.PI*u)-1)/2;
+const oB=(u,s=1.70158)=>{u=u-1;return 1+(s+1)*u*u*u+s*u*u;};
+const oEl=u=>u<=0?0:u>=1?1:Math.pow(2,-10*u)*Math.sin((u*10-.75)*(2*Math.PI/3))+1;
+// noise-ish deterministic
+const nz=(t,s=1)=>Math.sin(t*12.9898*s+78.233)*0.5+Math.sin(t*4.1*s+1.3)*0.5;
+const NAT={black:[870,907],gold:[870,907],silver:[964,906],rosegold:[554,581]};
+const SCR={black:[674,448]};   // screen centre in native px (black cut-out)
+
+// ---------- building blocks ----------
+function popS(t,t0,dur=.24){const u=prog(t,t0,dur);return {s:t<t0?0:lerp(.6,1,oB(u,2.2)),o:t<t0?0:cl(u*3)};}
+function cap(t,t0,t1,html,y=250,size=96,opt={}){
+  if(t<t0||t>=t1)return '';
+  const p=opt.static?{s:1,o:1}:popS(t,t0,.22);
+  const out=t1-t<.08?cl((t1-t)/.08):1;
+  return `<div class="cap" style="top:${y}px;font-size:${size}px;opacity:${p.o*out};transform:scale(${p.s});transform-origin:50% 60%">${html}</div>`;
+}
+const K=s=>`<span class="k">${s}</span>`;
+function bubble(t,t0,t1,txt,x,y,size=60,tx='50%',rot=-3){
+  if(t<t0||t>=t1)return '';const p=popS(t,t0,.26);
+  return `<div class="bubble" style="left:${x}px;top:${y}px;font-size:${size}px;--tx:${tx};opacity:${p.o};transform:translate(-50%,0) rotate(${rot}deg) scale(${p.s});transform-origin:${tx} 120%">${txt}</div>`;
+}
+function scallop(r,n=14){let d='';for(let i=0;i<=n*2;i++){const a=i/(n*2)*Math.PI*2,rr=i%2?r*.9:r;d+=(i?'L':'M')+(r+rr*Math.cos(a)).toFixed(1)+' '+(r+rr*Math.sin(a)).toFixed(1);}return d+'Z';}
+function stamp(t,t0,t1,txt,x,y,r=120,size=50,rot=-10){
+  if(t<t0||t>=t1)return '';const u=prog(t,t0,.2);const s=t<t0?0:lerp(1.8,1,oC(u));const o=cl(u*4);
+  const w=r*2;
+  return `<div class="stamp" style="left:${x-r}px;top:${y-r}px;width:${w}px;height:${w}px;opacity:${o};transform:rotate(${rot}deg) scale(${s})">
+   <svg class="abs" style="left:0;top:0;filter:drop-shadow(0 10px 18px rgba(120,40,90,.3))" width="${w}" height="${w}"><path d="${scallop(r)}" fill="#fff"/><circle cx="${r}" cy="${r}" r="${r*.74}" fill="none" stroke="#ffb3d4" stroke-width="5" stroke-dasharray="10 9"/></svg>
+   <div style="position:relative;font-size:${size}px">${txt}</div></div>`;
+}
+function sparkle(t,x,y,sz,ph=0,col='#fff'){
+  const u=(Math.sin((t+ph)*6.2)+1)/2;const s=sz*(.45+.55*u);
+  return `<svg class="abs" style="left:${x-s/2}px;top:${y-s/2}px;transform:rotate(${(t+ph)*40}deg);filter:drop-shadow(0 0 8px rgba(255,255,255,.9))" width="${s}" height="${s}" viewBox="0 0 100 100"><path d="M50 0 C55 38 62 45 100 50 C62 55 55 62 50 100 C45 62 38 55 0 50 C38 45 45 38 50 0Z" fill="${col}"/></svg>`;
+}
+function sparkles(t,t0,t1,pts){if(t<t0||t>=t1)return '';return pts.map((p,i)=>sparkle(t,p[0],p[1],p[2],i*.7,p[3]||'#fff')).join('');}
+function bg(t,night=false){
+  let h=`<div class="bg${night?' night':''}"></div><div class="dots" style="background-position:${(t*14)%46}px ${(t*22)%46}px"></div>`;
+  const B=[[160,420,260,.0],[900,300,200,1.3],[820,1500,320,2.1],[200,1350,220,3.3],[560,820,420,4.2]];
+  for(const [x,y,r,ph] of B){const dy=Math.sin(t*.8+ph)*30;h+=`<div class="bok" style="left:${x-r}px;top:${y-r+dy}px;width:${2*r}px;height:${2*r}px;opacity:${night?.25:.8}"></div>`;}
+  return h;
+}
+// watch: c colour, (x,y) = centre of image (or of the screen if focus:'screen'), w = shown width
+function watch(o){
+  const c=o.c||'black',[nw,nh]=NAT[c],s=o.w/nw;
+  let cx=o.x,cy=o.y;
+  if(o.focus==='screen'){cx=o.x-(SCR.black[0]-nw/2)*s;cy=o.y-(SCR.black[1]-nh/2)*s;}
+  const ry=o.ry||0,rz=o.rz||0,rx=o.rx||0,op=o.op==null?1:o.op;
+  let h='';
+  if(o.shadow!==false){const sw=o.w*.78,sy=cy+nh*s*.47;
+    h+=`<div class="abs" style="left:${cx-sw/2}px;top:${sy-40}px;width:${sw}px;height:80px;border-radius:50%;background:radial-gradient(closest-side,rgba(110,40,90,.38),rgba(110,40,90,0));opacity:${op}"></div>`;}
+  h+=`<div class="abs" style="left:${cx-nw/2}px;top:${cy-nh/2}px;width:${nw}px;height:${nh}px;opacity:${op};transform:perspective(1800px) scale(${s}) rotateZ(${rz}deg) rotateY(${ry}deg) rotateX(${rx}deg);transform-origin:50% 50%">
+    <img class="wimg" src="../assets/img/watch_${c}.png" width="${nw}" height="${nh}" style="filter:drop-shadow(0 30px 40px rgba(80,20,60,.28))">`;
+  if(o.screen&&c==='black')h+=`<div class="screen">${o.screen}</div>`;
+  if(o.under)h+=o.under;
+  if(o.shine!=null&&o.shine>0&&o.shine<1){const sx=lerp(-60,140,o.shine);
+    h+=`<div class="abs" style="left:0;top:0;width:${nw}px;height:${nh}px;-webkit-mask-image:url(../assets/img/watch_${c}.png);-webkit-mask-size:100% 100%;background:linear-gradient(115deg,rgba(255,255,255,0) ${sx-12}%,rgba(255,255,255,.75) ${sx}%,rgba(255,255,255,0) ${sx+12}%)"></div>`;}
+  return h+'</div>';
+}
+// ---------- screen UIs (native px, 352x570 box) ----------
+function uiClock(t,big='10:08'){
+  return `<div class="abs" style="inset:0;background:radial-gradient(260px 300px at 50% 30%,#ff9ecb55,transparent),linear-gradient(170deg,#1a1230,#0a0a12)"></div>
+  <div class="abs" style="left:0;width:352px;top:70px;text-align:center;font-size:30px;color:#ffc3df">พฤหัส 25</div>
+  <div class="abs" style="left:0;width:352px;top:110px;text-align:center;font-family:KX;font-size:118px;line-height:1;letter-spacing:-2px">${big}</div>
+  ${[['ก้าว','8,214','#7ee0c3'],['แคล','326','#ffb36b'],['กม.','5.6','#8fb8ff']].map((r,i)=>`<div class="abs" style="left:34px;width:284px;top:${270+i*82}px;height:66px;border-radius:33px;background:#ffffff14;display:flex;align-items:center;justify-content:space-between;padding:0 26px;box-sizing:border-box;font-size:30px"><span style="color:${r[2]}">${r[0]}</span><span style="font-family:KB">${r[1]}</span></div>`).join('')}`;
+}
+function uiChat(lt){
+  const msgs=[['แม่','ถึงบ้านยังลูก?','#4cd964',.12],['เพื่อน','เย็นนี้ไปกินชาบูกัน','#5ac8fa',.62],['แม่','อย่าลืมกินข้าวนะ','#4cd964',1.1]];
+  let h=`<div class="abs" style="inset:0;background:linear-gradient(175deg,#161325,#07070c)"></div>
+   <div class="abs" style="left:0;width:352px;top:40px;text-align:center;font-family:KB;font-size:40px">10:09</div>`;
+  const shown=msgs.filter(m=>lt>=m[3]).length;
+  msgs.forEach((m,i)=>{ if(lt<m[3])return;
+    const u=oB(prog(lt,m[3],.28),1.6); const slot=shown-1-i; const y=400-slot*124 + (1-u)*160;
+    h+=`<div class="abs" style="left:22px;width:308px;top:${y}px;height:108px;border-radius:30px;background:#26233a;opacity:${cl(u*2)};box-shadow:0 6px 16px #0008">
+      <div class="abs" style="left:16px;top:20px;width:66px;height:66px;border-radius:50%;background:${m[2]};display:flex;align-items:center;justify-content:center"><svg width="38" height="38" viewBox="0 0 24 24"><path fill="#fff" d="M12 3C6.5 3 2 6.6 2 11c0 2.5 1.5 4.8 3.8 6.2L5 21l4-2.2c1 .2 2 .3 3 .3 5.5 0 10-3.6 10-8s-4.5-8-10-8z"/></svg></div>
+      <div class="abs" style="left:96px;top:12px;font-family:KB;font-size:30px;color:#fff">${m[0]}</div>
+      <div class="abs" style="left:96px;top:54px;font-size:25px;color:#d8d2ea;white-space:nowrap;width:200px;overflow:hidden;text-overflow:ellipsis">${m[1]}</div></div>`;});
+  return h;
+}
+const SPORTS=['วิ่ง','เดินเร็ว','ปั่นจักรยาน','โยคะ','แบดมินตัน','ฟิตเนส','กระโดดเชือก','บาสเกตบอล','เต้น','ปีนเขา'];
+function uiSport(lt){
+  const i=Math.min(SPORTS.length-1,Math.floor(lt/.2)),pr=cl(lt/1.8);
+  const sec=Math.floor(24*60+18+lt*7);const tm=`00:${String(Math.floor(sec/60)%60).padStart(2,'0')}:${String(sec%60).padStart(2,'0')}`;
+  return `<div class="abs" style="inset:0;background:linear-gradient(175deg,#12201c,#07070c)"></div>
+   <div class="abs" style="left:0;width:352px;top:42px;text-align:center;font-size:30px;color:#9ff0d3">โหมดกีฬา</div>
+   <div class="abs" style="left:56px;top:104px;width:240px;height:240px;border-radius:50%;background:conic-gradient(#7ee0c3 ${pr*360}deg,#ffffff18 0)"></div>
+   <div class="abs" style="left:72px;top:120px;width:208px;height:208px;border-radius:50%;background:#0b1714;display:flex;align-items:center;justify-content:center;text-align:center;font-family:KB;font-size:${SPORTS[i].length>7?32:42}px;line-height:1.1">${SPORTS[i]}</div>
+   <div class="abs" style="left:0;width:352px;top:372px;text-align:center;font-family:KX;font-size:56px">${tm}</div>
+   <div class="abs" style="left:0;width:352px;top:450px;text-align:center;font-size:28px;color:#ffb36b">${Math.floor(132+lt*9)} แคล</div>`;
+}
+function uiSleep(lt){
+  const bars=[[.30,'#a29bfe'],[.55,'#6c5ce7'],[.42,'#fd79a8'],[.75,'#6c5ce7'],[.35,'#a29bfe'],[.62,'#6c5ce7'],[.48,'#fd79a8'],[.28,'#ffeaa7']];
+  let h=`<div class="abs" style="inset:0;background:linear-gradient(175deg,#1b1640,#07070c)"></div>
+   <div class="abs" style="left:0;width:352px;top:40px;text-align:center;font-size:30px;color:#c9bfff">การนอน</div>
+   <div class="abs" style="left:0;width:352px;top:84px;text-align:center;font-family:KX;font-size:58px">7<span style="font-size:30px"> ชม. </span>32<span style="font-size:30px"> น.</span></div>`;
+  bars.forEach((b,i)=>{const u=oC(prog(lt,.15+i*.07,.35));const hh=230*b[0]*u;
+    h+=`<div class="abs" style="left:${34+i*36}px;top:${440-hh}px;width:26px;height:${hh}px;border-radius:13px;background:${b[1]}"></div>`;});
+  return h+`<div class="abs" style="left:34px;top:462px;width:284px;display:flex;justify-content:space-between;font-size:22px;color:#a9a3c9"><span>23:00</span><span>06:32</span></div>`;
+}
+function face(i){
+  const F=[
+   `<div class="abs" style="inset:0;background:linear-gradient(180deg,#ffd1e6,#ffb3d4 50%,#c8b6ff)"></div><div class="abs" style="left:0;width:352px;top:150px;text-align:center;font-family:KX;font-size:130px;color:#fff;text-shadow:0 6px 20px #c2407e88">10:08</div><div class="abs" style="left:0;width:352px;top:330px;text-align:center;font-size:32px;color:#fff">พฤหัส 25</div>`,
+   `<div class="abs" style="inset:0;background:#f5efe6"></div><div class="abs" style="left:46px;top:115px;width:260px;height:260px;border-radius:50%;border:6px solid #2b2b33;box-sizing:border-box"></div>${[0,1,2,3,4,5,6,7,8,9,10,11].map(k=>`<div class="abs" style="left:174px;top:126px;width:4px;height:22px;background:#2b2b33;transform-origin:2px 119px;transform:rotate(${k*30}deg)"></div>`).join('')}<div class="abs" style="left:173px;top:175px;width:7px;height:72px;background:#2b2b33;border-radius:4px;transform-origin:3px 70px;transform:rotate(-60deg)"></div><div class="abs" style="left:174px;top:140px;width:5px;height:106px;background:#ff5fa8;border-radius:3px;transform-origin:2px 105px;transform:rotate(48deg)"></div><div class="abs" style="left:166px;top:236px;width:20px;height:20px;border-radius:50%;background:#2b2b33"></div>`,
+   `${['#ffb3c7','#fff1c1','#bfe3ff','#ffd6e8','#c9b8ff','#ffc9a8','#b8f0de'].map((c,k)=>`<div class="abs" style="left:0;top:${k*82}px;width:352px;height:82px;background:${c}"></div>`).join('')}<div class="abs" style="left:0;width:352px;top:200px;text-align:center;font-family:KX;font-size:110px;color:#fff;text-shadow:0 4px 14px #0003">10:08</div>`,
+   `<div class="abs" style="inset:0;background:#e9e6ff"></div><div class="abs" style="left:30px;top:110px;width:140px;height:180px;border-radius:26px;background:#5b5bd6;color:#fff;font-family:KX;font-size:110px;text-align:center;line-height:180px">10</div><div class="abs" style="left:182px;top:110px;width:140px;height:180px;border-radius:26px;background:#a3a3ff;color:#fff;font-family:KX;font-size:110px;text-align:center;line-height:180px">08</div><div class="abs" style="left:0;width:352px;top:320px;text-align:center;font-size:30px;color:#5b5bd6">ก้าว 8,214</div>`,
+   `<div class="abs" style="inset:0;background:linear-gradient(180deg,#ff9a8b,#ff6a88 50%,#ff99ac)"></div><div class="abs" style="left:40px;top:330px;width:272px;height:272px;border-radius:50%;background:#ffe29a"></div><div class="abs" style="left:0;width:352px;top:110px;text-align:center;font-family:KX;font-size:120px;color:#fff">10:08</div>`,
+   `<div class="abs" style="inset:0;background:#050508"></div><div class="abs" style="left:36px;top:105px;width:280px;height:280px;border-radius:50%;background:conic-gradient(#7ee0c3 0 120deg,#ff86bd 0 230deg,#8fb8ff 0 300deg,#ffffff15 0)"></div><div class="abs" style="left:58px;top:127px;width:236px;height:236px;border-radius:50%;background:#050508;display:flex;align-items:center;justify-content:center;font-family:KX;font-size:80px">10:08</div>`];
+  return F[i%F.length];
+}
+function uiFaces(lt){
+  const per=.27,i=Math.floor(lt/per),u=oC(prog(lt%per,0,.09));
+  return `<div class="abs" style="inset:0;transform:translateX(${(1-u)*-60}px)">${face(Math.max(0,i-1))}</div><div class="abs" style="inset:0;transform:translateX(${(1-u)*352}px)">${face(i)}</div>`;
+}
+function uiBattery(lt){
+  const u=oC(prog(lt,.1,1.1)),pct=Math.round(u*100);
+  return `<div class="abs" style="inset:0;background:linear-gradient(175deg,#10221a,#07070c)"></div>
+   <div class="abs" style="left:116px;top:96px;width:120px;height:250px;border-radius:26px;border:8px solid #fff;box-sizing:border-box"></div>
+   <div class="abs" style="left:150px;top:78px;width:52px;height:22px;border-radius:8px 8px 0 0;background:#fff"></div>
+   <div class="abs" style="left:132px;top:${112+218*(1-u)}px;width:88px;height:${218*u}px;border-radius:14px;background:linear-gradient(0deg,#5be3a6,#b9f7c9)"></div>
+   <div class="abs" style="left:0;width:352px;top:372px;text-align:center;font-family:KX;font-size:72px">${pct}%</div>
+   <div class="abs" style="left:0;width:352px;top:465px;text-align:center;font-size:28px;color:#9ff0d3">700mAh</div>`;
+}
+function uiCharge(lt,snap){
+  const on=lt>=snap,u=prog(lt,snap,.5);
+  return `<div class="abs" style="inset:0;background:linear-gradient(175deg,#1d1426,#07070c)"></div>
+   ${on?`<div class="abs" style="left:96px;top:120px;width:160px;height:160px;border-radius:50%;background:radial-gradient(#ffe57a,#ffb84d);opacity:${cl(u*3)};transform:scale(${lerp(.5,1,oB(u))});display:flex;align-items:center;justify-content:center"><svg width="90" height="90" viewBox="0 0 24 24"><path fill="#fff" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg></div>
+   <div class="abs" style="left:0;width:352px;top:320px;text-align:center;font-family:KB;font-size:44px;opacity:${cl(u*3)}">กำลังชาร์จ</div>`:`<div class="abs" style="left:0;width:352px;top:200px;text-align:center;font-family:KX;font-size:110px;opacity:.85">10:08</div>`}`;
+}
+// ---------- notification / call cards on footage ----------
+function missedCard(t,t0,t1,y){
+  if(t<t0||t>=t1)return '';const p=popS(t,t0,.3);const n=Math.min(5,1+Math.floor(cl((t-t0)/1.3)*4.999));
+  const wob=t<1.6?Math.sin(t*60)*3:0;
+  return `<div class="card" style="left:150px;top:${y}px;width:780px;height:150px;opacity:${p.o};transform:scale(${p.s}) translateX(${wob}px)">
+   <div class="abs" style="left:28px;top:30px;width:90px;height:90px;border-radius:26px;background:#ff5f7e;display:flex;align-items:center;justify-content:center"><svg width="54" height="54" viewBox="0 0 24 24"><path fill="#fff" d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg></div>
+   <div class="abs" style="left:146px;top:20px;font-family:KB;font-size:50px">แม่</div>
+   <div class="abs" style="left:146px;top:82px;font-size:36px;color:#9a6b88">สายที่ไม่ได้รับ</div>
+   <div class="abs" style="right:34px;top:38px;min-width:74px;height:74px;border-radius:37px;background:#ff3b6b;color:#fff;font-family:KX;font-size:50px;text-align:center;line-height:74px">${n}</div></div>`;
+}
+function callCard(t,t0,t1,y){
+  if(t<t0||t>=t1)return '';const p=popS(t,t0,.3);const wob=Math.sin(t*70)*(t-t0<1.2?4:0);
+  return `<div class="card" style="left:190px;top:${y}px;width:700px;height:170px;opacity:${p.o};transform:scale(${p.s}) translateX(${wob}px)">
+   <div class="abs" style="left:28px;top:34px;width:102px;height:102px;border-radius:50%;background:linear-gradient(#ffc1dc,#ff86bd);color:#fff;font-family:KB;font-size:44px;text-align:center;line-height:102px">แม่</div>
+   <div class="abs" style="left:152px;top:26px;font-family:KB;font-size:48px">แม่</div>
+   <div class="abs" style="left:152px;top:90px;font-size:34px;color:#9a6b88">สายเรียกเข้า...</div>
+   <div class="abs" style="left:476px;top:44px;width:84px;height:84px;border-radius:50%;background:#ff4d5e"></div>
+   <div class="abs" style="left:582px;top:44px;width:84px;height:84px;border-radius:50%;background:#34c759;transform:scale(${1+.08*Math.sin(t*14)})"></div></div>`;
+}
+function statPills(t,ts,y0,t1){
+  if(t>=t1)return '';
+  const R=[['ก้าว',8214,'',0,'#2fbf8f'],['แคลอรี่',326,' แคล',0,'#ff9a3c'],['ระยะทาง',5.6,' กม.',1,'#5b8def']];
+  return R.map((r,i)=>{const t0=ts[i];if(t<t0)return '';const p=popS(t,t0,.26);const v=r[1]*oC(prog(t,t0,.8));
+    const txt=r[3]?v.toFixed(1):Math.round(v).toLocaleString('en-US');
+    return `<div class="card" style="left:240px;top:${y0+i*118}px;width:600px;height:100px;border-radius:50px;opacity:${p.o};transform:scale(${p.s})">
+      <div class="abs" style="left:30px;top:16px;font-size:44px;color:${r[4]}">${r[0]}</div>
+      <div class="abs" style="right:34px;top:8px;font-family:KX;font-size:58px">${txt}<span style="font-family:KS;font-size:34px">${r[2]}</span></div></div>`;}).join('');
+}
+function cartBtn(t,t0,x,y){
+  if(t<t0)return '';const p=popS(t,t0,.3);const pulse=1+.05*Math.sin((t-t0)*9);
+  return `<div class="abs" style="left:${x-330}px;top:${y}px;width:660px;height:150px;border-radius:75px;background:linear-gradient(180deg,#ff8ec4,#ff5fa8);box-shadow:0 16px 40px rgba(230,70,140,.45),inset 0 -8px 0 rgba(0,0,0,.08);opacity:${p.o};transform:scale(${p.s*pulse});display:flex;align-items:center;justify-content:center;gap:22px;font-family:KB;font-size:66px;color:#fff">
+   <svg width="76" height="76" viewBox="0 0 24 24"><path fill="#fff" d="M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 4l.6 3H21l-2.2 8.2a2 2 0 0 1-2 1.5H8.4a2 2 0 0 1-2-1.6L4 2H1V0h4.6z"/></svg>กดดูในตะกร้า</div>`;
+}
+function star(sc,x=540,y=960){
+  return `<svg class="abs" style="left:${x-500}px;top:${y-500}px;transform:scale(${sc}) rotate(${sc*30}deg);transform-origin:50% 50%" width="1000" height="1000" viewBox="0 0 100 100"><path d="M50 4 61 37 96 38 68 59 78 93 50 73 22 93 32 59 4 38 39 37Z" fill="#ff9fcd" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+}
+// ---------- scenes ----------
+const SC={
+ reveal(lt,d){
+  const u=oB(prog(lt,0,.6),1.4),sway=Math.sin(lt*1.6)*7;
+  let h=bg(lt)+watch({c:'black',x:540,y:lerp(1500,1060,u),w:lerp(500,840,u)+lt*18,ry:lerp(55,-6,u)+sway*(lt>.6),shine:prog(lt,.55,.7)});
+  const b=ps(4)-TL.shots.find(s=>s.name==='reveal').t0;
+  h+=cap(lt,.08,d,`GOOJODOQ`,250,112)+cap(lt,b,d,K('FB058'),380,150);
+  h+=sparkles(lt,.3,d,[[180,310,70],[900,280,56],[230,560,40],[860,560,48],[930,980,40]]);
+  return h;},
+ chat(lt,d){return bg(lt)+watch({c:'black',x:540,y:1010,w:1180+lt*30,focus:'screen',ry:Math.sin(lt*1.4)*4,screen:uiChat(lt)})
+   +cap(lt,0,d,`แชทเด้ง ${K('เห็นทันที')}`,250,96)
+   +bubble(lt,.15,d,'ติ๊ง!',870,560,54,'30%',8);},
+ screen(lt,d){
+  const w=1080+lt*60;let h=bg(lt)+watch({c:'black',x:540,y:1030,w,focus:'screen',screen:uiClock(lt)});
+  const s=w/870,sw=352*s,sh=570*s,l=540-sw/2,tp=1030-sh/2,r=540+sw/2,bt=1030+sh/2;
+  const u=oC(prog(lt,.2,.45));const L=60*u;
+  const br=(x,y,dx,dy)=>`<div class="abs" style="left:${dx<0?x-L:x}px;top:${y-4}px;width:${L}px;height:8px;border-radius:4px;background:#ff5fa8"></div><div class="abs" style="left:${x-4}px;top:${dy<0?y-L:y}px;width:8px;height:${L}px;border-radius:4px;background:#ff5fa8"></div>`;
+  h+=br(l-14,tp-14,1,1)+br(r+14,tp-14,-1,1)+br(l-14,bt+14,1,-1)+br(r+14,bt+14,-1,-1);
+  // diagonal measure line
+  const dl=Math.hypot(sw,sh)*oC(prog(lt,.35,.5)),ang=Math.atan2(sh,sw)*180/Math.PI;
+  h+=`<div class="abs" style="left:${l}px;top:${tp}px;width:${dl}px;height:0;border-top:6px dashed #fff;transform-origin:0 0;transform:rotate(${ang}deg);filter:drop-shadow(0 0 6px #ff5fa8)"></div>`;
+  const p=popS(lt,.6,.28);
+  h+=`<div class="pill" style="left:540px;top:${bt+90}px;font-family:KX;font-size:84px;padding:6px 44px;opacity:${p.o};transform:translate(-50%,-50%) rotate(-4deg) scale(${p.s})">2.01"</div>`;
+  return h+cap(lt,0,d,`จอใหญ่ ${K('2.01 นิ้ว')}`,190,96);},
+ sport(lt,d){
+  let h=bg(lt)+watch({c:'black',x:540,y:960,w:1060,focus:'screen',ry:Math.sin(lt*1.5)*4,screen:uiSport(lt)});
+  const chips=['วิ่ง','โยคะ','ปั่นจักรยาน','แบดมินตัน','ฟิตเนส','เดินเร็ว','เต้น','บาสเกตบอล','กระโดดเชือก'];
+  let x=-((lt*260)%1400)+60;let row='';
+  for(let k=0;k<18;k++){const w=chips[k%9].length*34+70;row+=`<div class="pill" style="left:${x}px;top:0;font-size:44px;padding:10px 32px;color:#7a3d66">${chips[k%9]}</div>`;x+=w+24;}
+  h+=`<div class="abs" style="left:0;top:1350px;width:1080px;height:110px;opacity:${cl(lt*4)}">${row}</div>`;
+  return h+cap(lt,0,d,`โหมดกีฬา ${K('120+')}`,200,104);},
+ sleep(lt,d){
+  let h=bg(lt,true);
+  for(let k=0;k<14;k++){const x=(k*173)%1000+40,y=(k*311)%900+80;h+=sparkle(lt,x,y,18+(k%4)*8,k*.9,'#fff6c9');}
+  h+=watch({c:'black',x:540,y:1010,w:1060,focus:'screen',screen:uiSleep(lt)});
+  return h+`<div class="ondark">${cap(lt,0,d,`ตอนนอน ${K('ดูการนอน')}ได้`,200,88)}</div>`;},
+ faces(lt,d){
+  let h=bg(lt)+watch({c:'black',x:540,y:1000,w:1060+lt*30,focus:'screen',ry:Math.sin(lt*1.7)*5,screen:uiFaces(lt)});
+  const n=Math.min(100,Math.round(oC(prog(lt,.1,1.3))*100));
+  const p=popS(lt,.1,.3);
+  h+=`<div class="pill" style="left:540px;top:1440px;font-family:KX;font-size:76px;padding:4px 46px;opacity:${p.o};transform:translate(-50%,0) scale(${p.s})">${n}${n>=100?'+':''} แบบ</div>`;
+  return h+cap(lt,0,d,`เปลี่ยน${K('หน้าปัด')}ได้`,200,100);},
+ battery(lt,d){
+  let h=bg(lt)+watch({c:'black',x:540,y:960,w:1000,focus:'screen',screen:uiBattery(lt)});
+  let dots='';for(let k=0;k<15;k++){const on=lt>.3+k*.07;const cx=540+(k-7)*56;
+    dots+=`<div class="abs" style="left:${cx-20}px;top:1380px;width:40px;height:40px;border-radius:50%;background:${on?(k<7?'#ffb3d4':'#ff5fa8'):'#ffffff'};box-shadow:0 4px 10px rgba(120,40,90,.2);transform:scale(${on?1:.7})"></div>`;}
+  h+=dots+`<div class="abs" style="left:0;width:1080px;top:1438px;text-align:center;font-family:KS;font-size:40px;color:#b05888;opacity:${cl((lt-.4)*3)}">ใช้ได้ราว 8–15 วัน</div>`;
+  return h+cap(lt,0,d,`แบตอยู่ได้ ${K('8–15 วัน')}`,200,100);},
+ charge(lt,d){
+  const snap=Math.max(.45,ps(14)+0.95-TL.shots.find(s=>s.name==='charge').t0);
+  const u=oB(prog(lt,snap-.42,.42),1.2);const kick=lt>snap?Math.exp(-(lt-snap)*9)*Math.sin((lt-snap)*40)*10:0;
+  // charger puck rises from below behind the watch
+  const py=lerp(1900,775,u);
+  const puck=`<svg class="abs" style="left:542px;top:${py}px" width="480" height="700" viewBox="0 0 480 700"><path d="M240 230 C240 420 120 470 160 700" stroke="#2c2c33" stroke-width="26" fill="none" stroke-linecap="round"/><circle cx="240" cy="120" r="118" fill="url(#g)"/><circle cx="240" cy="120" r="70" fill="#2a2a30"/><circle cx="214" cy="120" r="12" fill="#e6c27a"/><circle cx="266" cy="120" r="12" fill="#e6c27a"/><defs><radialGradient id="g" cx=".4" cy=".35"><stop offset="0" stop-color="#6b6b75"/><stop offset="1" stop-color="#1c1c22"/></radialGradient></defs></svg>`;
+  let h=bg(lt)+puck+watch({c:'black',x:540,y:900+kick,w:880,ry:-10+Math.sin(lt*1.4)*4,screen:uiCharge(lt,snap),shadow:false});
+  if(lt>snap){const v=prog(lt,snap,.5);
+    for(let k=0;k<3;k++){const r=260+k*70+v*80;h+=`<div class="abs" style="left:${782-r}px;top:${640-r*.5}px;width:${2*r}px;height:${r}px;border:6px solid #ff86bd;border-bottom:none;border-radius:${r}px ${r}px 0 0;opacity:${(1-v)*(1-k*.25)}"></div>`;}}
+  const ph=ps(14)+0.95-TL.shots.find(s=>s.name==='charge').t0;
+  h+=bubble(lt,Math.max(.5,ph),d,'แปะปุ๊บ ติดเลย!',540,1500,62,'50%',-4);
+  return h+cap(lt,0,d,`ชาร์จ${K('แม่เหล็ก')}`,200,104);},
+ colors(lt,d){
+  const C=[['black','ดำ',300,700],['silver','เงิน',780,700],['gold','ทองอ่อน',300,1160],['rosegold','โรสโกลด์',780,1160]];
+  let h=bg(lt);
+  C.forEach((c,i)=>{const u=oB(prog(lt,.05+i*.12,.35),1.8);const w=c[0]==='silver'?470:430;
+    h+=watch({c:c[0],x:lerp(540,c[2],u),y:lerp(1000,c[3],u)+Math.sin(lt*2+i)*8,w:w*lerp(.4,1,u),op:cl(u*3),rz:lerp(20,0,u)});
+    const p=popS(lt,.3+i*.12,.25);
+    h+=`<div class="pill" style="left:${c[2]}px;top:${c[3]+215}px;font-size:40px;padding:6px 30px;opacity:${p.o};transform:translate(-50%,0) scale(${p.s})">${c[1]}</div>`;});
+  return h+cap(lt,0,d,`มีให้เลือก ${K('4 สี')}`,200,104);},
+ cta(lt,d){
+  let h=bg(lt)+watch({c:'rosegold',x:330,y:930,w:520,rz:-8,ry:Math.sin(lt*1.5)*6})+watch({c:'black',x:720,y:960,w:640,rz:7,ry:Math.sin(lt*1.5+1)*6,shine:prog(lt,.3,.8)});
+  h+=cap(lt,.05,d+1,`กดดูใน${K('ตะกร้า')}`,230,124)+cartBtn(lt,.25,540,1400);
+  h+=sparkles(lt,0,d+1,[[170,300,64],[920,330,56],[150,1300,44],[930,1290,50],[540,580,36]]);
+  return h;}
+};
+// ---------- per-frame overlay on footage ----------
+function footageOverlay(t,s){
+  let h='';const lt=t-s.t0;
+  if(t<ps(2)-.06){ // hook
+    h+=cap(t,0,ps(2),`แม่โทรมา<br>${K('5 สาย')}`,190,124,{static:true});
+    h+=missedCard(t,-0.3,ps(2),540);
+    h+=bubble(t,ps(1)+.05,ps(2),'ไม่ได้ยินสักสาย!',540,740,64,'50%',-3);
+    h+=sparkles(t,0,1.6,[[150,250,50],[930,290,44]]);
+  }
+  h+=cap(t,ps(2)-.06,ps(3)-.04,`มือถือจม<br>${K('ก้นกระเป๋า')}`,220,104);
+  h+=cap(t,ps(3)-.04,ps(4)-.12,`เลยลองใส่${K('ตัวนี้')}`,250,104);
+  h+=cap(t,ps(5)-.04,ps(6)-.04,`สายเข้า ${K('ข้อมือสั่น')}`,250,100)+callCard(t,ps(5)+.1,ps(6)-.04,1250);
+  h+=cap(t,ps(6)-.04,ps(7)-.04,`คุยผ่าน${K('นาฬิกา')}ได้`,250,100)+stamp(t,ps(6)+.6,ps(7)-.04,'คุยผ่าน<br>บลูทูธ',780,1400,118,40,-10);
+  h+=cap(t,ps(9)-.04,ps(10)-.04,`ก้าว แคล ระยะทาง ${K('ครบ')}`,230,88)+statPills(t,[ps(9),ps(9)+.75,ps(9)+1.45],1190,ps(10)-.04);
+  if(s.src==='sleep')h+=cap(t,ps(11)-.04,ps(12)-.04,`ตอนนอน ${K('ดูการนอนได้')}`,230,96);
+  h+=cap(t,ps(16)-.04,ps(17)-.04,`ตอนนี้${K('แม่โทรมา')}`,250,104);
+  h+=cap(t,ps(17)-.04,ps(18)-.04,`รับตั้งแต่${K('สายแรก')}`,250,104)+stamp(t,ps(17)+.35,ps(18)-.04,'รับสายแรก!',790,1450,135,48,-8);
+  h+=cap(t,ps(18)-.04,ps(19)-.04,`มือถือชอบ<br>${K('จมกระเป๋า')}?`,220,104)+bubble(t,ps(18)+.9,ps(19)-.04,'เหมือนเราไหม~',540,1400,60,'50%',3);
+  return h;
+}
+function baseXform(t,s){
+  const lt=t-s.t0;let sc=1.0+.035*prog(t,s.t0,s.t1-s.t0),tx=0,ty=0;
+  if(s.fx==='hook'){sc=1.04+.03*prog(t,0,ps(1));if(t>=ps(1))sc=lerp(1.07,1.16,oC(prog(t,ps(1),.14)))+.02*prog(t,ps(1)+.14,1.6);}
+  if(s.fx==='shake'&&lt<.5){const a=(1-lt/.5)*14;tx=nz(t,3)*a;ty=nz(t+5,2.3)*a;}
+  if(s.fx==='punch'){sc=lerp(1.0,1.12,oC(prog(lt,0,.14)))+.02*prog(lt,.14,1.4);}
+  return `translate(${tx}px,${ty}px) scale(${sc})`;
+}
+window.renderAt=function(t){
+  t+=1e-4;
+  const s=TL.shots.find(x=>t>=x.t0&&t<x.t1)||TL.shots[TL.shots.length-1];
+  const sceneEl=document.getElementById('scene'),ov=document.getElementById('ov'),base=document.getElementById('base');
+  let sh='',oh='';
+  if(s.kind==='scene'){sh='<div class="sc">'+SC[s.name](t-s.t0,s.t1-s.t0)+'</div>';base.style.visibility='hidden';}
+  else{base.style.visibility='visible';base.style.transform=baseXform(t,s);oh=footageOverlay(t,s);}
+  // star wipe into CTA
+  const cta=TL.shots.find(x=>x.name==='cta');
+  if(cta){const a=t-cta.t0;if(a>-.28&&a<.3){const sc=a<0?lerp(0,3.4,oC(prog(a,-.28,.28))):lerp(3.4,0,oC(prog(a,0,.3)));oh+=star(sc);}}
+  sceneEl.innerHTML=sh;ov.innerHTML=oh;
+};
+window.setBase=function(src){const b=document.getElementById('base');return new Promise(r=>{b.onload=()=>r(1);b.onerror=()=>r(0);b.src=src;});};
+</script></body></html>

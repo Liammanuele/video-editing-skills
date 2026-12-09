@@ -1,0 +1,13 @@
+{
+  "_comment": "Catalog row for scripts/publish-skill.mjs (D1 vids-mcp-db -> skills). All text Thai + English. mode: local (runs on the user's computer). access: free (the skill download is free; using the cloud MCP style costs credits). style: teardown. sort: list order. active 0 = the row is created INACTIVE on the first publish (the owner activates it in the admin).",
+  "name": "แยกชิ้นส่วนสินค้า ข้างในมีอะไร (Teardown)",
+  "name_en": "Teardown — exploded product layers in a dark studio (free)",
+  "summary": "ทำคลิปความรู้แนวตั้ง 9:16 แบบแกะดูข้างในของใช้หนึ่งชิ้น สินค้าไม่มีแบรนด์บนพื้นสตูดิโอมืด ชั้นต่างๆ ยกแยกขึ้นตามแกนเดียว ป้ายเลข 01 02 โยงเส้นไปคอลัมน์ข้าง ซูมดูชิ้นสำคัญพร้อมการ์ดสเปก ชิ้นส่วนทำงานจริง (เฟืองหมุน จักรกรอกแกว่ง จอติด ปุ่มกด) วางเรียงนับชิ้น เทียบสองสินค้า แล้วประกอบกลับพร้อมคำตัดสิน ความลึกปลอมแบบ 2D มีแสง วัสดุ และเงานุ่ม พรีเซ็ตสินค้า 6 แบบ (นาฬิกา มือถือ หูฟัง จอยเกม โดรน กาต้มน้ำ) หรือประกอบเองจากชิ้นส่วน 49 แบบ ฉาก 8 แบบ กล้อง 6 แบบ 4 พาเลตต์ เสียงพากย์ไทยฟรี (edge-tts) ดาวน์โหลดฟรี ทำบนเครื่องคุณ ไม่ต้องมี API key",
+  "summary_en": "Make vertical 9:16 teardown explainers of one generic product on a dark studio sweep: the layers lift apart on one axis, numbered leader labels run to a side column, the camera pushes into the key part with a spec card, parts really work (gears turn, a balance swings, a screen lights, a button presses), the parts are laid out and counted, two products are compared, and it closes back together with a verdict. 2D fake depth with light, materials and soft shadows; 6 product presets (watch, phone, earbuds, controller, drone, kettle) or your own from 49 code-drawn parts, 8 shot types, 6 cameras, 4 palettes, a free edge-tts voice. Free download, runs on your computer, no API key",
+  "kind": "skill",
+  "style": "teardown",
+  "access": "free",
+  "mode": "local",
+  "sort": 122,
+  "active": 0
+}

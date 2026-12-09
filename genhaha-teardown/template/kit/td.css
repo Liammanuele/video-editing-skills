@@ -1,0 +1,12 @@
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 600; src: url("fonts/IBMPlexSansThai-SemiBold.ttf") format("truetype"); }
+@font-face { font-family: "IBM Plex Sans Thai"; font-weight: 700; src: url("fonts/IBMPlexSansThai-Bold.ttf") format("truetype"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 400; src: url("fonts/JetBrainsMono-400.woff2") format("woff2"); }
+@font-face { font-family: "JetBrains Mono"; font-weight: 700; src: url("fonts/JetBrainsMono-700.woff2") format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0c0e; }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: #0b0c0e; }
+.clip { position: absolute; inset: 0; }
+#td-canvas { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; }
+/* red data-error card (MCP preview_frame refuses a frame that shows it) */
+#tderr { position: absolute; left: 60px; right: 120px; top: 420px; padding: 36px; border-radius: 12px; background: rgba(120, 16, 28, 0.97); color: #fff; font: 600 28px/1.4 "IBM Plex Sans Thai", sans-serif; white-space: pre-wrap; word-break: break-word; }
+/* genhaha:af4ccaa76026 */

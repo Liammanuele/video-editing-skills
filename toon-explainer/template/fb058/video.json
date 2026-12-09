@@ -1,0 +1,17 @@
+{
+  "name": "fb058",
+  "title": "GOOJODOQ FB058",
+  "created": "2026-11-30",
+  "presenter": { "mode": "auto" },
+  "voice": {
+    "provider": "edge",
+    "language": "th",
+    "voice": "th-TH-PremwadeeNeural",
+    "rate": 14.4,
+    "edge_pitch": "+0Hz"
+  },
+  "gap_phrase": 0.03,
+  "gap_shot": 0.22,
+  "tail": 1.4,
+  "sources": []
+}

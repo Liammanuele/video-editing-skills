@@ -1,0 +1,193 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:K;src:url(fonts/Kanit-Black.ttf)}
+@font-face{font-family:KB;src:url(fonts/Kanit-Bold.ttf)}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden}
+#bg{position:absolute;inset:0}
+#dots{position:absolute;inset:-104px;background-image:radial-gradient(rgba(255,255,255,.38) 9px,transparent 9.5px);background-size:68px 68px}
+#vig{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 45%,rgba(255,255,255,0) 55%,rgba(0,0,0,.18) 100%)}
+#stage{position:absolute;inset:0}
+.it{position:absolute;transform-origin:50% 50%;will-change:transform}
+.it img,.it svg{width:100%;height:100%;display:block}
+.pill{font-family:KB;font-size:54px;color:#fff;background:#FF5A5F;border-radius:40px;padding:4px 30px 10px;white-space:nowrap;box-shadow:0 6px 0 rgba(0,0,0,.15)}
+.pill.yellow{background:#FFD84D;color:#1d2340}
+.counter{font-family:K;font-size:90px;color:#FF5A5F;paint-order:stroke fill;-webkit-text-stroke:14px #fff;white-space:nowrap}
+#cap{position:absolute;left:70px;right:150px;top:1230px;text-align:center;font-family:K;font-size:76px;line-height:1.2;color:#fff;paint-order:stroke fill;-webkit-text-stroke:14px #1f2a5a;text-shadow:0 7px 0 rgba(20,24,50,.3)}
+#cap .w{display:inline-block;transform-origin:50% 80%}
+#cap .hl{color:#FFD84D}
+#cap .now{color:#FFD84D}
+#cap .pend{opacity:0}
+#title{position:absolute;left:60px;right:120px;top:260px;text-align:center;font-family:K;font-size:100px;line-height:1.1;color:#fff;paint-order:stroke fill;-webkit-text-stroke:16px #1d2340}
+#title .hl{color:#FFD84D}
+</style></head><body>
+<div id="bg"><div id="dots"></div><div id="vig"></div></div>
+<div id="stage"></div>
+<div id="title"></div>
+<div id="cap"></div>
+<script type="module">
+import { PROPS, guy as guyHouse, PAL } from './props.js';
+await document.fonts.load('900 40px K'); await document.fonts.load('700 40px KB');
+const S = window.STAGE;
+const W = 1080, H = 1920;
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - Math.pow(1 - clamp(t), 3);
+const easeInOut = t => { t = clamp(t); return t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+const backOut = t => { t = clamp(t); const c = 2.2; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
+const esc = s => (s || '').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+const mark = s => esc(s).replace(/\*(.+?)\*/g, '<span class="hl">$1</span>').replace(/\|/g, '<br>');
+const seg = new Intl.Segmenter('th', { granularity: 'word' });
+
+// ---------- stick-figure character (SVG, posable) ----------
+function guySVG(face, pose, blink, talk) {
+  const shirt = S.shirt || '#FFD23F', skin = '#FBEFE3', ink = '#2b2b33';
+  const P = { stand: [[200, 20], [160, -20]], point: [[200, 20], [-60, 0]], armsup: [[220, -40], [140, 40]], shrug: [[240, -60], [120, 60]], think: [[200, 20], [40, -80]], cheer: [[230, -70], [130, 70]] }[pose || 'stand'] || [[200, 20], [160, -20]];
+  // arms: [angle deg, bend] for right(viewer-left) and left arms
+  const arm = (sx, sy, ang, bend, flip) => { const a = ang * Math.PI / 180, l1 = 62, l2 = 58; const ex = sx + Math.cos(a) * l1 * flip, ey = sy + Math.sin(a) * l1; const b = (ang + bend) * Math.PI / 180; const hx = ex + Math.cos(b) * l2 * flip, hy = ey + Math.sin(b) * l2;
+    return `<path d="M${sx} ${sy} L${ex} ${ey} L${hx} ${hy}" stroke="${ink}" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${hx}" cy="${hy}" r="9" fill="${skin}" stroke="${ink}" stroke-width="5"/>`; };
+  const ang = (v) => v - 90; // 0 = down
+  const ar = arm(118, 205, 90 + (P[0][0] - 200) * .6, P[0][1] * .6, -1), al = arm(182, 205, 90 - (P[1][0] - 160) * .6, -P[1][1] * .6, 1);
+  const eyesOpen = blink ? `<path d="M118 118 h22 M160 118 h22" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>` : `<circle cx="129" cy="118" r="7" fill="${ink}"/><circle cx="171" cy="118" r="7" fill="${ink}"/>`;
+  const glasses = `<circle cx="129" cy="118" r="21" fill="rgba(255,255,255,.35)" stroke="${ink}" stroke-width="5"/><circle cx="171" cy="118" r="21" fill="rgba(255,255,255,.35)" stroke="${ink}" stroke-width="5"/><path d="M150 118 h0" stroke="${ink}" stroke-width="5"/>`;
+  const m = talk ? 1 : 0;
+  const mouths = { neutral: `<path d="M136 160 q14 ${6 + m * 8} 28 0" stroke="${ink}" stroke-width="6" fill="${m ? '#7a2a2a' : 'none'}" stroke-linecap="round"/>`,
+    happy: `<path d="M128 152 q22 30 44 0 z" fill="#7a2a2a" stroke="${ink}" stroke-width="5"/>`,
+    shock: `<ellipse cx="150" cy="${163}" rx="${11}" ry="${15 + m * 3}" fill="#7a2a2a" stroke="${ink}" stroke-width="5"/>`,
+    worried: `<path d="M134 166 q16 -12 32 0" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>`,
+    sad: `<path d="M134 168 q16 -14 32 0" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>` };
+  const brows = { worried: `<path d="M112 92 l26 -8 M188 92 l-26 -8" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>`, shock: `<path d="M112 84 q16 -12 32 0 M156 84 q16 -12 32 0" stroke="${ink}" stroke-width="6" fill="none" stroke-linecap="round"/>`, sad: `<path d="M114 90 l24 6 M186 90 l-24 6" stroke="${ink}" stroke-width="6" stroke-linecap="round"/>` }[face] || '';
+  const blush = face === 'happy' ? `<ellipse cx="108" cy="148" rx="12" ry="7" fill="#ff9aa2"/><ellipse cx="192" cy="148" rx="12" ry="7" fill="#ff9aa2"/>` : '';
+  const sweat = face === 'worried' || face === 'shock' ? `<path d="M206 88 q8 14 0 22 q-8 -8 0 -22z" fill="#7ec8ff" stroke="${ink}" stroke-width="3"/>` : '';
+  return `<svg viewBox="0 0 300 470" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="150" cy="458" rx="70" ry="10" fill="rgba(0,0,0,.12)"/>
+    <path d="M136 330 L128 440 M164 330 L172 440" stroke="${ink}" stroke-width="9" stroke-linecap="round"/>
+    <path d="M110 440 h28 M162 440 h28" stroke="#2FB5A5" stroke-width="16" stroke-linecap="round"/>
+    ${ar}${al}
+    <path d="M112 200 q38 -18 76 0 l10 132 q-48 14 -96 0 z" fill="${shirt}" stroke="${ink}" stroke-width="6" stroke-linejoin="round"/>
+    <circle cx="150" cy="122" r="66" fill="${skin}" stroke="${ink}" stroke-width="6"/>
+    <path d="M100 82 q50 -48 100 0" stroke="${ink}" stroke-width="7" fill="none" stroke-linecap="round"/>
+    ${brows}${glasses}${eyesOpen}${blush}${sweat}${mouths[face] || mouths.neutral}
+  </svg>`;
+}
+
+// ---------- fx ----------
+function fxSVG(type, lt) {
+  if (type === 'stink') return `<svg viewBox="0 0 200 200">${[0, 1, 2].map(i => { const ph = (lt * .9 + i / 3) % 1, y = 180 - ph * 150, o = Math.sin(ph * Math.PI);
+    return `<path d="M${50 + i * 50} ${y} q12 -14 0 -28 q-12 -14 0 -28" stroke="#6b9b3a" stroke-width="8" fill="none" stroke-linecap="round" opacity="${o}"/>`; }).join('')}</svg>`;
+  if (type === 'drops') return `<svg viewBox="0 0 100 300">${[0, 1, 2].map(i => { const ph = (lt * 1.3 + i / 3) % 1; return `<path d="M50 ${20 + ph * 250} q12 18 0 26 q-12 -8 0 -26z" fill="#6cc4ff" opacity="${1 - ph * .6}"/>`; }).join('')}</svg>`;
+  if (type === 'sparkle') return `<svg viewBox="0 0 200 200">${[[40, 50], [160, 40], [100, 160]].map(([x, y], i) => { const s = Math.abs(Math.sin(lt * 4 + i * 2)) * 22 + 4;
+    return `<path d="M${x} ${y - s} Q${x + 3} ${y - 3} ${x + s} ${y} Q${x + 3} ${y + 3} ${x} ${y + s} Q${x - 3} ${y + 3} ${x - s} ${y} Q${x - 3} ${y - 3} ${x} ${y - s}z" fill="#fff"/>`; }).join('')}</svg>`;
+  if (type === 'shock') return `<svg viewBox="0 0 200 200">${[0, 1, 2, 3, 4].map(i => { const a = -150 + i * 30, r1 = 60 + Math.sin(lt * 10) * 6, r2 = 92; const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180);
+    return `<path d="M${100 + c * r1} ${150 + s * r1} L${100 + c * r2} ${150 + s * r2}" stroke="#1d2340" stroke-width="8" stroke-linecap="round"/>`; }).join('')}</svg>`;
+  if (type === 'cross') return `<svg viewBox="0 0 100 100"><path d="M18 18 L82 82 M82 18 L18 82" stroke="#FF4D5A" stroke-width="16" stroke-linecap="round"/></svg>`;
+  if (type === 'check') return `<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44" fill="#22B35E"/><path d="M28 52 L44 68 L74 36" stroke="#fff" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (type === 'arrow') return `<svg viewBox="0 0 100 100"><path d="M50 10 V80 M22 54 L50 84 L78 54" stroke="#FF5A5F" stroke-width="14" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  if (type === 'zzz') return `<svg viewBox="0 0 200 200">${[0, 1, 2].map(i => { const ph = (lt * .7 + i / 3) % 1; return `<text x="${60 + ph * 80}" y="${170 - ph * 140}" font-family="K" font-size="${30 + i * 8}" fill="#1d2340" opacity="${Math.sin(ph * Math.PI)}">Z</text>`; }).join('')}</svg>`;
+  return '';
+}
+function meterSVG(v, color) {
+  return `<svg viewBox="0 0 80 300"><rect x="22" y="10" width="36" height="230" rx="18" fill="#fff" stroke="#c9ced8" stroke-width="5"/>
+  <rect x="31" y="${30 + 200 * (1 - v)}" width="18" height="${200 * v + 20}" rx="9" fill="${color || '#FF4D5A'}"/>
+  <circle cx="40" cy="260" r="34" fill="${color || '#FF4D5A'}" stroke="#fff" stroke-width="6"/>${[0, 1, 2, 3, 4].map(i => `<path d="M60 ${50 + i * 40} h12" stroke="#c9ced8" stroke-width="4"/>`).join('')}</svg>`;
+}
+
+// ---------- enter / loop motion ----------
+function enterXf(kind, k) {
+  if (k >= 1) return { s: 1, x: 0, y: 0, o: 1, r: 0 };
+  const e = backOut(k), o = clamp(k * 3);
+  switch (kind) {
+    case 'drop': return { s: 1, x: 0, y: -(1 - easeOut(k)) * 900, o, r: 0 };
+    case 'slide-l': return { s: 1, x: -(1 - easeOut(k)) * 900, y: 0, o, r: 0 };
+    case 'slide-r': return { s: 1, x: (1 - easeOut(k)) * 900, y: 0, o, r: 0 };
+    case 'rise': return { s: 1, x: 0, y: (1 - easeOut(k)) * 300, o, r: 0 };
+    case 'fade': return { s: 1, x: 0, y: 0, o: k, r: 0 };
+    case 'stamp': return { s: lerp(2.2, 1, easeOut(k)), x: 0, y: 0, o, r: lerp(-12, 0, k) };
+    default: return { s: e, x: 0, y: 0, o, r: 0 };   // pop
+  }
+}
+function loopXf(kind, t, i) {
+  const p = i * 1.7;
+  switch (kind) {
+    case 'none': return { s: 1, x: 0, y: 0, r: 0 };
+    case 'shake': return { s: 1, x: Math.sin(t * 38 + p) * 7, y: 0, r: Math.sin(t * 31 + p) * 2.5 };
+    case 'pulse': return { s: 1 + Math.sin(t * 6 + p) * .05, x: 0, y: 0, r: 0 };
+    case 'sway': return { s: 1, x: 0, y: 0, r: Math.sin(t * 2.4 + p) * 6 };
+    case 'spin': return { s: 1, x: 0, y: 0, r: t * 120 };
+    case 'float': return { s: 1, x: 0, y: Math.sin(t * 2.2 + p) * 16, r: Math.sin(t * 1.6 + p) * 3 };
+    default: return { s: 1 + Math.sin(t * 3 + p) * .015, x: 0, y: Math.sin(t * 2.6 + p) * 7, r: 0 };   // bob: always a little life
+  }
+}
+
+// ---------- scene build ----------
+const stage = document.getElementById('stage');
+let builtScene = -1, nodes = [];
+function build(si) {
+  const sc = S.scenes[si]; stage.innerHTML = ''; nodes = [];
+  document.getElementById('bg').style.background = sc.bg || '#3DD6A3';
+  (sc.items || []).forEach((it, i) => {
+    const el = document.createElement('div'); el.className = 'it';
+    const size = (it.size || 300) * (S.scale || 1.35);   // global scale: refs fill the frame more than our first sizes
+    if (it.kind === 'text' || it.kind === 'pill') { el.innerHTML = `<div class="pill ${it.color === 'yellow' ? 'yellow' : ''}">${mark(it.text)}</div>`; }
+    else if (it.kind === 'counter') { el.innerHTML = `<div class="counter"></div>`; }
+    else { el.style.width = size + 'px'; el.style.height = (it.kind === 'guy' ? size * 470 / 300 : it.kind === 'meter' ? size * 300 / 80 : size) + 'px';
+      if (it.kind === 'prop' && it.src) it.params = { ...(it.params || {}), src: it.src };   // photo prop
+      if (it.src) el.innerHTML = `<img src="${it.src}">`; }
+    stage.appendChild(el); nodes.push({ el, it, i });
+  });
+}
+
+function renderAt(t) {
+  let si = S.scenes.findIndex(s => t >= s.t0 && t < s.t1); if (si < 0) si = S.scenes.length - 1;
+  const sc = S.scenes[si]; if (si !== builtScene) { build(si); builtScene = si; }
+  const lt = t - sc.t0, dur = sc.t1 - sc.t0;
+  document.getElementById('dots').style.transform = `translate(${(t * 12) % 68}px, ${(t * 8) % 68}px)`;
+  const talking = S.lines.some(l => t >= l.t0 && t < l.t1 - .1) && (Math.floor(t * 9) % 2 === 0);
+  for (const { el, it, i } of nodes) {
+    const at = it.at || 0, k = (lt - at) / (it.in_dur || .35);
+    if (k < 0 || (it.until != null && lt > it.until)) { el.style.opacity = 0; continue; }
+    const E = enterXf(it.enter || (it.kind === 'guy' ? 'rise' : 'pop'), k), L = loopXf(it.loop || (it.kind === 'guy' ? 'none' : 'bob'), lt, i);
+    const w = el.offsetWidth, h = el.offsetHeight;
+    const x = (it.x ?? .5) * W - w / 2 + E.x + L.x, y = (it.y ?? .45) * H - h / 2 + E.y + L.y;
+    el.style.opacity = E.o; el.style.transform = `translate(${x}px,${y}px) rotate(${E.r + L.r + (it.rot || 0)}deg) scale(${E.s * L.s})`;
+    if (it.kind === 'guy') { // face changes over time: faces [[sec, face, pose], ...]
+      let face = it.face || 'neutral', pose = it.pose || 'stand';
+      for (const f of (it.faces || [])) if (lt >= f[0]) { face = f[1] || face; pose = f[2] || pose; }
+      const blink = (lt % 2.7) > 2.58; const breathe = 1 + Math.sin(t * 3) * .012;
+      el.innerHTML = guyHouse({ face, pose, blink, talk: talking && it.talk !== false, shirt: it.shirt || S.shirt || PAL.yellow, look: it.look || 0 }); el.style.transform += ` scaleY(${breathe})`;
+    } else if (it.kind === 'prop') { // house-style prop; anim: [[sec, {param: value}], ...] eased between keys
+      const p = { ...(it.params || {}) }; const keys = it.anim || [];
+      for (let k2 = 0; k2 < keys.length; k2++) { const [ks, kv] = keys[k2]; const prev = k2 ? keys[k2 - 1] : [0, {}];
+        for (const [name, v] of Object.entries(kv)) { const from = prev[1][name] ?? (it.params || {})[name] ?? 0; const span = Math.max(.01, ks - prev[0]);
+          if (lt >= ks) p[name] = v; else if (lt > prev[0]) p[name] = typeof v === 'number' ? lerp(from, v, easeInOut((lt - prev[0]) / span)) : from; } }
+      p.t = lt; el.innerHTML = (PROPS[it.name] || PROPS.box)(p);
+    } else if (it.kind === 'counter') { const kk = easeInOut(clamp((lt - at) / (it.dur || Math.max(.5, dur - at - .2))));
+      el.firstChild.textContent = Math.round(lerp(it.from || 0, it.to || 100, kk)) + (it.suffix || ''); }
+    else if (it.kind === 'meter') { const kk = easeInOut(clamp((lt - at) / (it.dur || Math.max(.5, dur - at - .2)))); el.innerHTML = meterSVG(lerp(it.from ?? .1, it.to ?? .9, kk), it.color); }
+    else if (it.kind === 'fx') { el.innerHTML = fxSVG(it.type, lt); }
+    else if (it.kind === 'wipe') { const kk = clamp((lt - at) / (it.dur || .4)); el.style.width = '18px'; el.style.height = H + 'px'; el.style.background = it.color || '#FF4D5A';
+      el.style.transform = `translate(${lerp(-40, W + 40, easeInOut(kk))}px,0)`; el.style.opacity = kk < 1 ? 1 : 0; }
+  }
+  // title
+  const ttl = sc.title || ''; const tel = document.getElementById('title'); if (tel.dataset.k !== ttl) { tel.innerHTML = mark(ttl); tel.dataset.k = ttl; }
+  tel.style.transform = `scale(${backOut(clamp(lt / .3))})`;
+  // captions: word-by-word, current word highlighted
+  const cap = S.caps.find(c => t >= c.t0 && t < c.t1); const ce = document.getElementById('cap');
+  if (!cap) { ce.innerHTML = ''; ce.dataset.k = ''; }
+  else {
+    if (ce.dataset.k !== cap.text) { ce.dataset.k = cap.text;
+      if (!cap.words) { // fallback only: render3d normally sends per-word times measured from the voice
+        const words = []; let hl = false;
+        for (const part of cap.text.split(/(\*)/)) { if (part === '*') { hl = !hl; continue; } for (const s of seg.segment(part)) words.push({ w: s.segment, hl }); }
+        cap.words = words; const tot = words.reduce((a, w) => a + Math.max(1, w.w.trim().length), 0); let acc = 0;
+        words.forEach(w => { w.t = cap.t0 + (cap.t1 - cap.t0) * .92 * acc / tot; acc += Math.max(1, w.w.trim().length); }); }
+      const words = cap.words;
+      ce.innerHTML = words.map((w, i) => `<span class="w ${w.hl ? 'hl' : ''}" data-i="${i}">${esc(w.w).replace(/\|/g, '<br>')}</span>`).join(''); }
+    const spans = ce.querySelectorAll('.w');
+    cap.words.forEach((w, i) => { const sp = spans[i]; const shown = t >= w.t; sp.classList.toggle('pend', !shown);
+      const nxt = cap.words[i + 1]; const now = shown && (!nxt || t < nxt.t); sp.classList.toggle('now', now && !w.hl);
+      sp.style.transform = shown ? `scale(${backOut(clamp((t - w.t) / .14))})` : 'scale(.6)'; });
+  }
+}
+window.renderAt = renderAt; window.READY = true;
+</script></body></html>

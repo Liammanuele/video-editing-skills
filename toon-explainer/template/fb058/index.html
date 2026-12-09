@@ -1,0 +1,557 @@
+<!doctype html>
+<html lang="th" data-resolution="portrait">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <title>GOOJODOQ FB058</title>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+    <script src="timing.js"></script>
+    <script src="presenter-manifest.js"></script>
+    <script src="captions.js"></script>
+    <script src="motion.js"></script>
+    <script src="kit.js"></script>
+    <script src="toon.js"></script>
+    <script src="presenter.js"></script>
+    <link rel="stylesheet" href="look.css" />
+    <style>
+      .cap .line { font-size: 62px; }
+      .stage { top: 196px; height: 764px; }
+      .topbar { position: absolute; left: 0; right: 0; top: 96px; text-align: center; z-index: 30; }
+      .topbar span { display: inline-block; padding: 8px 34px; border-radius: 40px; font-weight: 800; font-size: 52px; line-height: 1.3; border: 5px solid #070b18; }
+      #tb-hook span { color: #0b1020; background: var(--accent); }
+      #tb-brand span { color: var(--ink); background: var(--panel); letter-spacing: 1px; }
+      #tb-brand b { color: var(--accent); }
+
+      /* ---- toon board (fills the stage) ---- */
+      .board { position: absolute; left: 30px; top: 0; width: 1020px; height: 760px; border-radius: 46px; overflow: hidden;
+        background: radial-gradient(ellipse 80% 70% at 50% 45%, #2b3c86 0%, #1b275c 60%, #141d47 100%); border: 6px solid #070b18; box-shadow: 0 12px 0 #050814; }
+      .board::before { content: ""; position: absolute; inset: 0; background-image: radial-gradient(rgba(255,255,255,.07) 2px, transparent 2.6px); background-size: 36px 36px; }
+      .tab { position: absolute; left: 22px; top: 20px; height: 88px; padding: 0 34px 0 12px; border-radius: 44px; background: var(--c); border: 5px solid #070b18;
+        display: flex; align-items: center; gap: 12px; box-shadow: 0 6px 0 #070b18; z-index: 6; opacity: 0; }
+      .tab i { width: 64px; height: 64px; border-radius: 50%; background: rgba(255,255,255,.6); display: flex; align-items: center; justify-content: center; }
+      .tab span { font-size: 48px; font-weight: 800; color: #0b1020; line-height: 1.3; white-space: nowrap; }
+      .layer { position: absolute; left: 0; top: 0; width: 1008px; height: 748px; }
+      .abs { position: absolute; }
+      .tcard { position: absolute; background: #f4f1ea; color: #0b1020; border: 5px solid #070b18; border-radius: 30px; box-shadow: 0 8px 0 #070b18; }
+      .dcard { position: absolute; background: #10173a; border: 5px solid #070b18; border-radius: 30px; box-shadow: 0 8px 0 #070b18; }
+      .big { position: absolute; font-weight: 800; color: var(--accent); line-height: 1.05; font-variant-numeric: tabular-nums; -webkit-text-stroke: 8px #070b18; paint-order: stroke fill; }
+      .txt { position: absolute; font-weight: 800; line-height: 1.3; color: var(--ink); white-space: nowrap; }
+      .pill { position: absolute; left: 0; right: 0; text-align: center; }
+      .pill span { display: inline-flex; align-items: center; gap: 14px; padding: 8px 34px 8px 16px; border-radius: 50px; background: #5ee07a; color: #0b1020; font-size: 54px;
+        font-weight: 800; line-height: 1.3; border: 5px solid #070b18; box-shadow: 0 7px 0 #070b18; }
+      .floor { position: absolute; border-radius: 50%; background: radial-gradient(ellipse at center, rgba(0,0,0,.55) 0%, rgba(0,0,0,0) 70%); }
+      .glow2 { position: absolute; border-radius: 50%; background: radial-gradient(circle, rgba(244,180,52,.38) 0%, rgba(244,180,52,0) 66%); }
+      .callout { position: absolute; padding: 4px 24px; border-radius: 22px; background: #fff; color: #0b1020; border: 5px solid #070b18; font-size: 42px; font-weight: 800;
+        line-height: 1.3; white-space: nowrap; box-shadow: 0 6px 0 #070b18; opacity: 0; }
+
+      /* ---- watch mock ---- */
+      .wm { position: absolute; }
+      .wm-strap { position: absolute; left: 19%; width: 62%; height: 22%; background: linear-gradient(90deg, #15171d, #30333d 50%, #15171d); border: 5px solid #070b18; }
+      .wm-strap.t { top: -14%; border-radius: 26px 26px 0 0; }
+      .wm-strap.b { bottom: -14%; border-radius: 0 0 26px 26px; }
+      .wm-case { position: absolute; inset: 0; border-radius: 21% / 17.5%; background: linear-gradient(145deg, #555b6c, #1a1c24 45%, #2e313b); border: 6px solid #070b18;
+        box-shadow: 0 16px 0 rgba(0,0,0,.35), inset 0 0 0 4px #626a7e; }
+      .wm-crown { position: absolute; right: -6%; top: 33%; width: 6.5%; height: 15%; background: #2e313b; border: 4px solid #070b18; border-radius: 8px; }
+      .wm-scr { position: absolute; left: 7.5%; right: 7.5%; top: 6.5%; bottom: 6.5%; border-radius: 15% / 12%; background: #000; overflow: hidden; }
+      .wm-scr svg, .wm-scr .fc svg { width: 100%; height: 100%; display: block; }
+      .wm-scr .fc { position: absolute; inset: 0; opacity: 0; }
+      .scr-off { position: absolute; inset: 0; background: #000; opacity: 0; }
+
+      /* ---- hook ---- */
+      .mphone { position: absolute; width: 124px; height: 210px; border-radius: 24px; background: #05070f; border: 6px solid #070b18; padding: 8px; }
+      .mphone .ms { width: 100%; height: 100%; border-radius: 16px; background: #e0473c; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+      .ring { position: absolute; border-radius: 50%; border: 7px solid #ffd84d; opacity: 0; }
+      .mbadge { position: absolute; width: 190px; height: 190px; border-radius: 50%; background: #ff4d5e; border: 7px solid #070b18; box-shadow: 0 8px 0 #070b18;
+        color: #fff; font-size: 130px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+      .mc { position: absolute; left: 556px; width: 436px; height: 92px; border-radius: 46px; background: #f4f1ea; border: 5px solid #070b18; box-shadow: 0 6px 0 #070b18;
+        display: flex; align-items: center; gap: 16px; padding: 0 22px 0 12px; }
+      .mc .av { width: 64px; height: 64px; border-radius: 50%; background: #c9d6ff; color: #3a4fa0; font-size: 38px; font-weight: 800; display: flex; align-items: center; justify-content: center; line-height: 1; }
+      .mc b { flex: 1; font-size: 44px; font-weight: 800; color: #0b1020; line-height: 1.3; }
+
+      /* ---- chat ---- */
+      .bub { position: absolute; padding: 10px 30px; border-radius: 34px; background: #fff; color: #0b1020; border: 5px solid #070b18; box-shadow: 0 7px 0 #070b18;
+        font-size: 48px; font-weight: 800; line-height: 1.3; white-space: nowrap; display: flex; align-items: center; gap: 14px; opacity: 0; }
+      .bub .av { width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 34px; color: #fff; line-height: 1; }
+      .stamp { position: absolute; width: 270px; height: 270px; border-radius: 50%; background: #f4f1ea; border: 7px solid #070b18; box-shadow: 0 8px 0 #070b18;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+      .stamp .no { position: absolute; inset: 22px; border-radius: 50%; border: 12px solid #e0473c; }
+      .stamp .no::after { content: ""; position: absolute; left: 50%; top: -6px; bottom: -6px; width: 12px; margin-left: -6px; background: #e0473c; transform: rotate(45deg); }
+
+      /* ---- fit ---- */
+      .tile { position: absolute; background: #f4f1ea; border: 5px solid #070b18; border-radius: 32px; box-shadow: 0 8px 0 #070b18; text-align: center; color: #0b1020; opacity: 0; }
+      .tile b { display: block; font-size: 50px; font-weight: 800; line-height: 1.3; }
+      .tile .v { display: block; font-size: 64px; font-weight: 800; line-height: 1.15; color: #e8731a; font-variant-numeric: tabular-nums; }
+      .tile .v small { font-size: 36px; color: #0b1020; }
+      .sp { position: absolute; width: 148px; height: 130px; border-radius: 26px; border: 5px solid #070b18; box-shadow: 0 6px 0 #070b18; display: flex; align-items: center;
+        justify-content: center; background: #f4f1ea; opacity: 0; }
+      .sp.a { background: #ffc94d; } .sp.b { background: #8ee8d6; }
+
+      /* ---- faces ---- */
+      .thumb { position: absolute; width: 130px; height: 160px; border-radius: 26px; border: 6px solid #070b18; overflow: hidden; box-shadow: 0 7px 0 #070b18; background: #000; opacity: 0; }
+      .thumb svg { width: 100%; height: 100%; display: block; }
+
+      /* ---- colours ---- */
+      .cw { position: absolute; left: 504px; top: 110px; height: 430px; }
+      .dot { position: absolute; width: 96px; height: 96px; border-radius: 50%; border: 6px solid #070b18; box-shadow: 0 6px 0 #070b18; opacity: 0; }
+      .dlab { position: absolute; width: 240px; text-align: center; font-size: 42px; font-weight: 800; line-height: 1.3; color: var(--ink); opacity: 0; }
+
+      /* ---- battery ---- */
+      .bat { position: absolute; border: 8px solid #070b18; border-radius: 40px; background: #10173a; overflow: hidden; box-shadow: 0 8px 0 #070b18; }
+      .bat .fill { position: absolute; left: 0; right: 0; bottom: 0; height: 100%; background: linear-gradient(0deg, #2ecc71, #9be15d); transform-origin: 50% 100%; }
+      .cell { position: absolute; width: 104px; height: 92px; border-radius: 20px; border: 5px solid #070b18; background: #e3dfd2; font-size: 40px; font-weight: 800;
+        color: #0b1020; display: flex; align-items: center; justify-content: center; line-height: 1; }
+      .track { position: absolute; height: 96px; border-radius: 48px; background: #0b1130; border: 6px solid #070b18; overflow: hidden; }
+      .track .fl { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 48px; transform-origin: 0 50%; }
+
+      /* ---- charge ---- */
+      .wback { position: absolute; border-radius: 70px; background: linear-gradient(145deg, #5a6072, #1a1c24 55%, #2e313b); border: 7px solid #070b18; box-shadow: 0 12px 0 #070b18; }
+      .pin { position: absolute; width: 30px; height: 30px; border-radius: 50%; background: #f4c542; border: 5px solid #070b18; }
+
+      /* ---- end ---- */
+      .rc { position: absolute; top: 470px; width: 238px; height: 96px; border-radius: 48px; background: #f4f1ea; border: 5px solid #070b18; box-shadow: 0 6px 0 #070b18;
+        display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 36px; font-weight: 800; color: #0b1020; line-height: 1.3; white-space: nowrap; opacity: 0; }
+      .cartbtn { position: absolute; left: 194px; width: 620px; top: 606px; height: 124px; border-radius: 62px; background: #ff3b5c; color: #fff; border: 6px solid #070b18;
+        box-shadow: 0 9px 0 #070b18; font-size: 62px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 18px; opacity: 0; line-height: 1.3; }
+      .tap2 { position: absolute; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; background: rgba(244,180,52,.5); border: 6px solid var(--accent); opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="42.61" data-width="1080" data-height="1920">
+
+      <section id="sc-hook" class="clip" data-shot="hook" data-start="0" data-duration="5.73" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-hook"></div></div></section>
+      <section id="sc-reveal" class="clip" data-shot="reveal" data-start="5.13" data-duration="3.44" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-reveal"></div></div></section>
+      <section id="sc-call" class="clip" data-shot="call" data-start="7.97" data-duration="3.49" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-call"></div></div></section>
+      <section id="sc-chat" class="clip" data-shot="chat" data-start="10.86" data-duration="3.76" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-chat"></div></div></section>
+      <section id="sc-screen" class="clip" data-shot="screen" data-start="14.02" data-duration="4.08" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-screen"></div></div></section>
+      <section id="sc-fit" class="clip" data-shot="fit" data-start="17.5" data-duration="5.91" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-fit"></div></div></section>
+      <section id="sc-sleep" class="clip" data-shot="sleep" data-start="22.81" data-duration="2.68" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-sleep"></div></div></section>
+      <section id="sc-faces" class="clip" data-shot="faces" data-start="24.89" data-duration="2.31" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-faces"></div></div></section>
+      <section id="sc-colors" class="clip" data-shot="colors" data-start="26.6" data-duration="4.26" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-colors"></div></div></section>
+      <section id="sc-batt" class="clip" data-shot="batt" data-start="30.26" data-duration="5.95" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-batt"></div></div></section>
+      <section id="sc-charge" class="clip" data-shot="charge" data-start="35.61" data-duration="2.68" data-track-index="1"><div class="scene-inner"><div class="stage" id="st-charge"></div></div></section>
+      <section id="sc-end" class="clip" data-shot="end" data-start="37.69" data-duration="4.92" data-track-index="2"><div class="scene-inner"><div class="stage" id="st-end"></div></div></section>
+
+      <div id="topbars" class="clip" data-start="0" data-duration="42.61" data-track-index="6">
+        <div class="topbar" id="tb-hook"><span>ใครเคยเป็นบ้าง?</span></div>
+        <div class="topbar" id="tb-brand" style="opacity:0"><span><b>GOOJODOQ</b> FB058</span></div>
+      </div>
+
+      <div id="presenter" class="clip" data-start="0" data-duration="42.61" data-track-index="4">
+        <div id="p-wrap"><div id="p-bob"><div id="p-act"><div id="p-pop"></div><div id="p-sprites"><!--sprites:begin--><!--sprites:end--></div></div></div></div>
+      </div>
+      <audio id="vo" src="assets/voice/voiceover.wav" data-start="0" data-duration="42.61" data-track-index="8" data-volume="1"></audio>
+      <div id="captions" class="clip" data-start="0" data-duration="42.61" data-track-index="5"></div>
+    </div>
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      window.SUB_GLUE = ["สมาร์ทวอทช์", "GOOJODOQ", "FB058", "บลูทูธ", "แคลอรี่", "โรสโกลด์", "700mAh", "ก้นกระเป๋า", "ข้อมือ", "แม่เหล็ก", "ตะกร้า", "หน้าปัด", "มือถือ", "ทุกที", "ระยะทาง", "เมื่อคืน", "สายชาร์จ"];
+      const M = Motion(tl), K = Kit(tl), TN = Toon(tl, K);
+      const { CAP, TOTAL, at, end, atW, S, D, ends } = M;
+      const B = (k, w) => (w ? atW(k, w) : at(k));
+      M.scenes({ crossfade: 0.25 });
+      const Q = (s) => document.querySelector(s);
+      const I = TN.icon;
+      const pop = (el, t, o = {}) => tl.fromTo(el, { opacity: 0, scale: o.s ?? 0.5, y: o.y ?? 0, rotation: o.r ?? 0 }, { opacity: 1, scale: 1, y: 0, rotation: o.r2 ?? 0, duration: o.d ?? 0.38, ease: "back.out(2)" }, t);
+      const pulse = (el, t, n = 3, to = 1.07, d = 0.3) => tl.fromTo(el, { scale: 1 }, { scale: to, duration: d, yoyo: true, repeat: n * 2 - 1, ease: "sine.inOut" }, t);
+      const BOLT = `<svg viewBox="0 0 24 24" width="86" height="86" fill="#f4b434" stroke="#070b18" stroke-width="1.4" stroke-linejoin="round"><path d="M13.5 2L5 13.5h6L9.5 22 19 9.5h-6.5z"/></svg>`;
+
+      // top strip: hook question at frame 0, brand from the reveal on
+      tl.to("#tb-hook", { opacity: 0, duration: 0.25 }, S("reveal") - 0.1);
+      tl.fromTo("#tb-brand", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: "back.out(1.6)" }, S("reveal") + 0.1);
+      tl.fromTo("#tb-hook span", { scale: 1 }, { scale: 1.06, duration: 0.35, yoyo: true, repeat: 3, ease: "sine.inOut" }, 0);
+
+      // ================= 1 HOOK — x-ray bag: phone ringing at the bottom, missed-call counter; then the watch on a wrist =================
+      { const b = TN.board("#st-hook", { c: "#ff5a5f" });
+        const A = K.add(b, `<div class="layer" id="hkA"></div>`);
+        K.add(A, `<svg viewBox="0 0 480 620" style="position:absolute;left:40px;top:110px;width:480px;height:620px">
+          <path d="M150 165 C150 40 330 40 330 165" fill="none" stroke="#070b18" stroke-width="28" stroke-linecap="round"/>
+          <path d="M150 165 C150 40 330 40 330 165" fill="none" stroke="#b8743c" stroke-width="13" stroke-linecap="round"/>
+          <path d="M30 160 H450 L420 600 H60 Z" fill="#d99a5b" stroke="#070b18" stroke-width="9" stroke-linejoin="round"/>
+          <path d="M30 160 H450 L446 215 H34 Z" fill="#c4834a" stroke="#070b18" stroke-width="7" stroke-linejoin="round"/>
+          <path d="M72 240 H408 L388 568 H92 Z" fill="#0d1430" opacity=".86" stroke="#070b18" stroke-width="5"/>
+          <path d="M72 240 H408 L388 568 H92 Z" fill="none" stroke="#f4f1ea" stroke-opacity=".35" stroke-width="4" stroke-dasharray="14 12"/>
+          <rect x="110" y="268" width="150" height="95" rx="14" fill="#8a5a3c" stroke="#070b18" stroke-width="5" transform="rotate(-8 185 317)"/>
+          <rect x="120" y="300" width="130" height="14" fill="#6b4329" transform="rotate(-8 185 317)"/>
+          <circle cx="330" cy="292" r="24" fill="none" stroke="#e7c35a" stroke-width="8"/>
+          <path d="M347 309 l40 40 m-14 -14 l11 -11 m3 25 l11 -11" stroke="#e7c35a" stroke-width="8" stroke-linecap="round" fill="none"/>
+          <rect x="300" y="400" width="40" height="92" rx="14" fill="#ff8fb1" stroke="#070b18" stroke-width="5" transform="rotate(25 320 446)"/>
+        </svg>`);
+        const r1 = K.add(A, `<div class="ring" style="left:186px;top:418px;width:200px;height:250px;border-radius:44%"></div>`);
+        const r2 = K.add(A, `<div class="ring" style="left:186px;top:418px;width:200px;height:250px;border-radius:44%"></div>`);
+        const ph = K.add(A, `<div class="mphone" id="hk-ph" style="left:224px;top:438px"><div class="ms">${I("missed", 78, "#fff", 2.4)}</div></div>`);
+        tl.fromTo(ph, { rotation: -16 }, { rotation: -8, duration: 0.07, yoyo: true, repeat: 17, ease: "none" }, 0);
+        tl.to(ph, { rotation: -12, duration: 0.1 }, 1.3);
+        tl.fromTo(ph, { rotation: -16 }, { rotation: -8, duration: 0.07, yoyo: true, repeat: 9, ease: "none", immediateRender: false }, B("a1", "ทุกที") - 0.2);
+        [r1, r2].forEach((r, i) => tl.fromTo(r, { opacity: 0.9, scale: 0.75 }, { opacity: 0, scale: 1.35, duration: 0.7, repeat: 4, ease: "power1.out" }, i * 0.35));
+        const n = K.add(A, `<div class="mbadge" style="left:680px;top:112px">2</div>`);
+        K.add(A, `<div class="txt" style="left:556px;width:436px;top:318px;text-align:center;font-size:50px">สายที่ไม่ได้รับ</div>`);
+        [["ห", "หัวหน้า"], ["แ", "แม่"], ["ไ", "ไรเดอร์"]].forEach(([a, nm], i) =>
+          K.add(A, `<div class="mc" id="hk-c${i}" style="top:${400 + i * 110}px"><div class="av">${a}</div><b>${nm}</b>${I("missed", 52, "#e0473c", 2.6)}</div>`));
+        tl.set("#hk-c2", { opacity: 0 }, 0);
+        pop("#hk-c2", B("a1", "ทุกที") - 0.1, { s: 0.7, y: 20 });
+        K.count(n, 2, 3, B("a1", "ทุกที") - 0.1, 0.12);
+        pulse(n, 0.2, 2, 1.06, 0.25);
+        tl.fromTo(n, { scale: 1.45 }, { scale: 1, duration: 0.35, ease: "back.out(2.4)", immediateRender: false }, B("a1", "ทุกที") - 0.1);
+        // -> the watch moves to the wrist
+        tl.to(A, { x: -1050, duration: 0.5, ease: "power2.in" }, B("a2") + 0.05);
+        const Bl = K.add(b, `<div class="layer" id="hkB"></div>`);
+        K.add(Bl, `<svg viewBox="0 0 1020 760" style="position:absolute;left:0;top:0;width:1020px;height:760px">
+          <rect x="230" y="372" width="580" height="170" rx="80" fill="#e6b48c" stroke="#070b18" stroke-width="8"/>
+          <ellipse cx="838" cy="457" rx="118" ry="100" fill="#e6b48c" stroke="#070b18" stroke-width="8"/>
+          <ellipse cx="806" cy="364" rx="62" ry="32" transform="rotate(-25 806 364)" fill="#e6b48c" stroke="#070b18" stroke-width="8"/>
+          <path d="M888 404 q38 10 48 40 M896 454 q38 8 46 38 M886 504 q32 6 38 30" stroke="#b9805a" stroke-width="6" fill="none" stroke-linecap="round"/>
+          <rect x="-40" y="330" width="290" height="254" rx="40" fill="#2e9c8f" stroke="#070b18" stroke-width="8"/>
+          <path d="M210 340 v234" stroke="#24786e" stroke-width="10"/>
+        </svg>`);
+        const w = TN.watch(Bl, { x: 355, y: 319, w: 230, inner: TN.callFace("hk") });
+        tl.set("#hk-r2", { opacity: 0 }, 0);
+        tl.fromTo("#hk-r1", { attr: { r: 58 }, opacity: 1 }, { attr: { r: 86 }, opacity: 0, duration: 0.6, repeat: 2, ease: "power1.out" }, B("a2", "ข้อมือ"));
+        const pl = K.add(Bl, `<div class="pill" style="top:120px"><span>${I("check", 56, "#0b1020", 3)}ย้ายมาไว้บนข้อมือ</span></div>`);
+        tl.fromTo(Bl, { x: 1050 }, { x: 0, duration: 0.55, ease: "back.out(1.2)" }, B("a2") + 0.25);
+        tl.set(pl, { opacity: 0 }, 0);
+        pop(pl, B("a2", "ข้อมือ") + 0.1, { s: 0.6 });
+        tl.fromTo(w.e, { rotation: -8 }, { rotation: 0, duration: 0.5, ease: "back.out(2)" }, B("a2") + 0.5);
+      }
+
+      // ================= 2 REVEAL — big cut-out, depth shadow, push-in, callouts on real parts =================
+      { const b = TN.board("#st-reveal", { c: "#f4b434" });
+        const gl = K.add(b, `<div class="glow2" style="left:170px;top:20px;width:680px;height:620px"></div>`);
+        K.add(b, `<div class="floor" style="left:290px;top:560px;width:460px;height:70px"></div>`);
+        const H = K.add(b, `<div class="layer" id="rv-hero"><img src="assets/user/watch_cut.png" style="position:absolute;left:252px;top:50px;height:540px;filter:drop-shadow(18px 26px 0 rgba(5,8,20,.45))"/>
+          <svg viewBox="0 0 1008 748" style="position:absolute;left:0;top:0;width:1008px;height:748px"></svg></div>`);
+        const sv = H.querySelector("svg"), s0 = S("reveal");
+        tl.fromTo(H, { opacity: 0, scale: 0.7, rotation: -8 }, { opacity: 1, scale: 0.94, rotation: 0, duration: 0.55, ease: "back.out(1.7)", transformOrigin: "50% 45%" }, s0 + 0.12);
+        tl.to(H, { scale: 1.02, duration: D("reveal") - 0.7, ease: "none" }, s0 + 0.67);
+        tl.fromTo(gl, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1.1, duration: 1.6, ease: "sine.out" }, s0 + 0.12);
+        TN.callout(H, sv, { px: 655, py: 316, ex: 770, ey: 168, lx: 700, ly: 92, text: "จอ 2.01 นิ้ว", at: s0 + 0.55 });
+        TN.callout(H, sv, { px: 765, py: 311, ex: 860, ey: 404, lx: 790, ly: 400, text: "ปุ่มข้าง", at: s0 + 0.95 });
+        TN.callout(H, sv, { px: 400, py: 139, ex: 260, ey: 190, lx: 20, ly: 150, text: "สาย 22 มม.", at: s0 + 1.35 });
+        TN.callout(H, sv, { px: 520, py: 382, ex: 340, ey: 460, lx: 20, ly: 456, text: "กรอบอะลูมิเนียม", at: s0 + 1.75 });
+        const nm = K.add(b, `<div class="txt" style="left:0;width:1008px;top:628px;text-align:center;font-size:80px;-webkit-text-stroke:8px #070b18;paint-order:stroke fill"><span class="acc">GOOJODOQ</span> FB058</div>`);
+        tl.set(nm, { opacity: 0 }, 0);
+        M.slam(nm, B("b1", "GOOJODOQ"));
+      }
+
+      // ================= 3 CALL — incoming call UI on the watch screen, tap to answer, Bluetooth link to the phone in the bag =================
+      { const b = TN.board("#st-call", { tab: "รับสายจากข้อมือ", ic: "phone", c: "#5ee07a" });
+        const w = TN.watch(b, { x: 70, y: 205, w: 340, inner: TN.callFace("cl") });
+        const s0 = S("call"), press = B("c1", "ข้อมือ");
+        pop(w.e, s0 + 0.15, { s: 0.8, y: 40 });
+        tl.fromTo("#cl-r1", { attr: { r: 58 }, opacity: 1 }, { attr: { r: 90 }, opacity: 0, duration: 0.7, repeat: 3, ease: "power1.out" }, s0 + 0.3);
+        tl.fromTo("#cl-r2", { attr: { r: 58 }, opacity: 1 }, { attr: { r: 90 }, opacity: 0, duration: 0.7, repeat: 3, ease: "power1.out" }, s0 + 0.65);
+        tl.fromTo("#cl-ok", { attr: { r: 30 } }, { attr: { r: 35 }, duration: 0.25, yoyo: true, repeat: 3, ease: "sine.inOut" }, press - 1.0);
+        const [tx, ty] = w.pt(178, 258);
+        const tp = K.add(b, `<div class="tap2" style="left:${tx}px;top:${ty}px"></div>`);
+        tl.fromTo(tp, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.1, duration: 0.18 }, press);
+        tl.to(tp, { opacity: 0, duration: 0.3 }, press + 0.28);
+        tl.to("#cl-in", { opacity: 0, duration: 0.2 }, press + 0.15);
+        tl.to("#cl-on", { opacity: 1, duration: 0.2 }, press + 0.15);
+        const tm = Q("#cl-tm");
+        K.drive(press + 0.3, ends("call") - press, (u) => { tm.textContent = "00:0" + Math.min(9, Math.floor(u * 4)); });
+        tl.fromTo(".cl-wv", { scaleY: 0.3 }, { scaleY: 1, duration: 0.16, yoyo: true, repeat: 13, stagger: { each: 0.06 }, transformOrigin: "50% 50%", ease: "sine.inOut" }, press + 0.3);
+        // phone stays in the bag
+        const bag = K.add(b, `<div class="tcard" style="left:676px;top:140px;width:300px;height:250px;text-align:center;padding-top:18px">${I("bag", 140, "#0b1020", 2)}
+          <div style="font-size:38px;font-weight:800;line-height:1.3">มือถือในกระเป๋า</div></div>`);
+        pop(bag, s0 + 0.35, { s: 0.7 });
+        K.add(b, `<svg viewBox="0 0 1008 748" style="position:absolute;left:0;top:0;width:1008px;height:748px"><path id="cl-link" d="M420 360 C520 250 560 250 670 280" stroke="#7aa2ff" stroke-width="10" stroke-dasharray="2 24" stroke-linecap="round" fill="none" opacity="0"/></svg>`);
+        const lp = Q("#cl-link");
+        tl.to(lp, { attr: { opacity: 1 }, duration: 0.2 }, B("c1", "บลูทูธ") - 0.4);
+        K.drive(B("c1", "บลูทูธ") - 0.4, 2.4, (u) => lp.setAttribute("stroke-dashoffset", (-u * 160).toFixed(1)));
+        const bt = K.add(b, `<div class="abs" style="left:488px;top:188px;width:116px;height:116px;border-radius:50%;background:#7aa2ff;border:6px solid #070b18;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 0 #070b18">${I("bt", 72, "#fff", 2.8)}</div>`);
+        tl.set(bt, { opacity: 0 }, 0); pop(bt, B("c1", "บลูทูธ") - 0.3);
+        const chip = K.add(b, `<div class="tcard" style="left:470px;top:470px;width:510px;height:150px;display:flex;align-items:center;justify-content:center;gap:18px">
+          <div style="width:96px;height:96px;border-radius:50%;background:#7aa2ff;display:flex;align-items:center;justify-content:center;border:5px solid #070b18">${I("bt", 60, "#fff", 2.8)}</div>
+          <div style="font-size:66px;font-weight:800;line-height:1.3">บลูทูธ 5.3</div></div>`);
+        tl.set(chip, { opacity: 0 }, 0); pop(chip, B("c1", "บลูทูธ"), { s: 0.6, y: 30 });
+      }
+
+      // ================= 4 CHAT — notifications burst out of the watch as speech bubbles; "no need to dig for the phone" stamp =================
+      { const b = TN.board("#st-chat", { tab: "แจ้งเตือนแชท", ic: "chat", c: "#7aa2ff" });
+        const s0 = S("chat");
+        const inner = `<rect width="240" height="296" fill="#0c1424"/>${TN.ic24("chat", 50, 54, 140, "#7aa2ff", 2)}<circle cx="184" cy="72" r="36" fill="#ff4d5e" stroke="#0c1424" stroke-width="6"/>
+          <text id="ch-n" x="184" y="87" font-size="42" font-weight="800" fill="#fff" text-anchor="middle" font-family="Kanit">1</text>${TN.T(120, 262, 36, "แชทใหม่")}`;
+        const w = TN.watch(b, { x: 354, y: 250, w: 300, inner });
+        pop(w.e, s0 + 0.12, { s: 0.8, y: 40 });
+        const bubs = [
+          { x: 24, y: 150, t: "ถึงไหนแล้ว?", c: "#ff8fb1", a: "ฟ", at: s0 + 0.35 },
+          { x: 622, y: 150, t: "โอนแล้วนะ", c: "#5ee07a", a: "ต", at: B("c2", "เห็นทันที") - 0.35 },
+          { x: 24, y: 400, t: "เย็นนี้กินไร", c: "#f4b434", a: "พ", at: B("c2", "เห็นทันที") + 0.05 },
+        ];
+        const nEl = Q("#ch-n");
+        bubs.forEach((u, i) => {
+          const e = K.add(b, `<div class="bub" style="left:${u.x}px;top:${u.y}px"><div class="av" style="background:${u.c};border:4px solid #070b18">${u.a}</div>${u.t}</div>`);
+          tl.fromTo(e, { opacity: 0, scale: 0.3, x: u.x < 400 ? 200 : -200, y: 120 }, { opacity: 1, scale: 1, x: 0, y: 0, duration: 0.42, ease: "back.out(1.8)" }, u.at);
+          if (i) K.count(nEl, i, i + 1, u.at, 0.1);
+          tl.fromTo(w.e, { scale: 1 }, { scale: 1.05, duration: 0.1, yoyo: true, repeat: 1, immediateRender: false }, u.at);
+        });
+        const st = K.add(b, `<div class="stamp" style="left:690px;top:400px">${I("phone", 120, "#0b1020", 2.2)}<div class="no"></div></div>`);
+        const sl = K.add(b, `<div class="txt" style="left:600px;width:440px;top:676px;text-align:center;font-size:44px;opacity:0">ไม่ต้องควักมือถือ</div>`);
+        tl.fromTo(st, { opacity: 0, scale: 1.8, rotation: -20 }, { opacity: 1, scale: 1, rotation: -8, duration: 0.3, ease: "back.out(2.2)" }, B("c2", "ไม่ต้อง") - 0.05);
+        tl.fromTo(sl, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.25 }, B("c2", "ไม่ต้อง") + 0.15);
+      }
+
+      // ================= 5 SCREEN — 2.01" diagonal on the watch + ruler (5.1 cm), then raise-to-wake =================
+      { const b = TN.board("#st-screen", { tab: "จอใหญ่", ic: "watch", c: "#b48cff" });
+        const s0 = S("screen"), tD = Math.min(B("d1", "2.01"), S("screen") + 0.5), tR = B("d1", "ยกข้อมือ"), tP = B("d1", "ปุ๊บ");
+        const w = TN.watch(b, { x: 50, y: 205, w: 360, inner: TN.face("digital") });
+        pop(w.e, s0 + 0.1, { s: 0.85, y: 30 });
+        const off = K.add(w.scr, `<div class="scr-off"></div>`);
+        const [x1, y1] = w.pt(10, 10), [x2, y2] = w.pt(230, 286), len = Math.hypot(x2 - x1, y2 - y1);
+        K.add(b, `<svg viewBox="0 0 1008 748" style="position:absolute;left:0;top:0;width:1008px;height:748px">
+          <line id="sc-dg" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}"/>
+          <circle id="sc-d1" cx="${x1}" cy="${y1}" r="14" fill="#f4b434" stroke="#070b18" stroke-width="5" opacity="0"/><circle id="sc-d2" cx="${x2}" cy="${y2}" r="14" fill="#f4b434" stroke="#070b18" stroke-width="5" opacity="0"/></svg>`);
+        tl.to("#sc-d1", { attr: { opacity: 1 }, duration: 0.1 }, tD - 0.15);
+        tl.to("#sc-dg", { attr: { "stroke-dashoffset": 0 }, duration: 0.5, ease: "power2.inOut" }, tD - 0.1);
+        tl.to("#sc-d2", { attr: { opacity: 1 }, duration: 0.1 }, tD + 0.35);
+        const R1 = K.add(b, `<div class="layer"></div>`);
+        const nn = K.add(R1, `<div class="big" style="left:440px;width:560px;top:130px;text-align:center;font-size:200px">2.01″</div>`);
+        const nl = K.add(R1, `<div class="txt" style="left:440px;width:560px;top:345px;text-align:center;font-size:50px">นิ้ว · วัดแนวทแยง</div>`);
+        let ticks = ""; for (let c = 0; c <= 6; c++) ticks += `<div class="abs" style="left:${30 + c * 72 - 3}px;top:0;width:6px;height:46px;background:#070b18"></div><div class="abs" style="left:${30 + c * 72 - 20}px;top:50px;width:40px;text-align:center;font-size:36px;font-weight:800;line-height:1.2">${c}</div>`;
+        for (let c = 0; c < 6; c++) ticks += `<div class="abs" style="left:${30 + c * 72 + 33}px;top:0;width:5px;height:24px;background:#070b18"></div>`;
+        const ru = K.add(R1, `<div class="tcard" style="left:462px;top:440px;width:520px;height:120px;background:#ffd36b;overflow:hidden">${ticks}<div class="abs" id="sc-bar" style="left:30px;top:0;width:367px;height:20px;background:rgba(224,71,60,.55);transform-origin:0 50%"></div><div class="abs" id="sc-mk" style="left:27px;top:0;width:6px;height:120px;background:#e0473c"></div></div>`);
+        const rl = K.add(R1, `<div class="txt" style="left:440px;width:560px;top:590px;text-align:center;font-size:56px">≈ <span class="acc">5.1 ซม.</span></div>`);
+        [nn, nl, ru, rl].forEach((e) => tl.set(e, { opacity: 0 }, 0));
+        tl.fromTo(nn, { opacity: 0, scale: 1.6 }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(2.2)" }, tD);
+        pop(nl, tD + 0.15, { s: 0.8 }); pop(ru, tD + 0.25, { s: 0.85, y: 20 });
+        tl.fromTo("#sc-mk", { x: 0 }, { x: 367, duration: 0.7, ease: "power2.out" }, tD + 0.45);
+        tl.fromTo("#sc-bar", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "power2.out" }, tD + 0.45);
+        pop(rl, tD + 0.9, { s: 0.7 });
+        // raise to wake: the 2.01" number stays; the ruler slot becomes a wrist-raise diagram, the big watch screen goes dark then lights up
+        const tX = tR + 0.35;
+        tl.to([ru, rl], { opacity: 0, y: 30, duration: 0.25 }, tX);
+        tl.to(["#sc-dg", "#sc-d1", "#sc-d2"], { attr: { opacity: 0 }, duration: 0.2 }, tR);
+        tl.to(off, { opacity: 1, duration: 0.15 }, tR);
+        tl.fromTo(w.e, { y: 0, rotation: 0 }, { y: -26, rotation: -5, duration: 0.3, ease: "back.out(2)", immediateRender: false }, tP - 0.3);
+        tl.to(w.e, { y: 0, rotation: 0, duration: 0.4, ease: "power2.out" }, tP + 0.3);
+        tl.to(off, { opacity: 0, duration: 0.2 }, tP);
+        tl.fromTo(w.e.querySelector(".wm-case"), { boxShadow: "0 16px 0 rgba(0,0,0,.35), inset 0 0 0 4px #626a7e, 0 0 0px rgba(244,180,52,0)" },
+          { boxShadow: "0 16px 0 rgba(0,0,0,.35), inset 0 0 0 4px #626a7e, 0 0 90px rgba(244,180,52,.9)", duration: 0.3, yoyo: true, repeat: 1, immediateRender: false }, tP);
+        const R2 = K.add(b, `<div class="layer" style="opacity:0"></div>`);
+        K.add(R2, `<div class="abs" style="left:470px;top:560px;width:90px;height:180px;border-radius:34px;background:#2e9c8f;border:7px solid #070b18"></div>`);
+        const fo = K.add(R2, `<div class="abs" style="left:478px;top:520px;width:300px;height:80px;border-radius:40px;background:#e6b48c;border:7px solid #070b18;transform-origin:40px 40px">
+          <div class="abs" style="left:150px;top:-34px;width:100px;height:136px;border-radius:26px;background:#2e313b;border:6px solid #070b18;display:flex;align-items:center;justify-content:center">
+          <div id="sc-ms" style="width:70px;height:96px;border-radius:16px;background:#000"></div></div></div>`);
+        K.add(R2, `<div class="abs" style="left:800px;top:420px">${I("raise", 120, "#f4b434", 2.6)}</div>`);
+        const ch = K.add(b, `<div class="pill" style="left:560px;right:auto;width:440px;top:640px"><span style="background:#f4b434;font-size:56px">${I("sun", 56, "#0b1020", 2.6)}จอติดเอง</span></div>`);
+        tl.to(R2, { opacity: 1, duration: 0.2 }, tX + 0.1);
+        tl.fromTo(fo, { rotation: 0 }, { rotation: -22, duration: 0.45, ease: "back.out(1.6)", immediateRender: false }, tP - 0.35);
+        tl.fromTo("#sc-ms", { backgroundColor: "#000000", boxShadow: "0 0 0px rgba(244,180,52,0)" }, { backgroundColor: "#ffd36b", boxShadow: "0 0 40px rgba(244,180,52,1)", duration: 0.2, immediateRender: false }, tP);
+        tl.set(ch, { opacity: 0 }, 0); pop(ch, B("d1", "จอติดเอง") - 0.1, { s: 0.6 });
+      }
+
+      // ================= 6 FIT — three rolling counters with rings + week bars; then 120+ sport-mode icon grid =================
+      { const b = TN.board("#st-fit", { tab: "นับให้ทุกวัน", ic: "steps", c: "#ff9f43" });
+        const A = K.add(b, `<div class="layer"></div>`);
+        const items = [["steps", "ก้าว", 8452, "", "#ff9f43", 0.84, "ก้าว"], ["flame", "แคลอรี่", 326, " kcal", "#ff5a6e", 0.62, "แคลอรี่"], ["pin", "ระยะทาง", 6.1, " กม.", "#5ee7d0", 0.7, "ระยะทาง"]];
+        items.forEach(([ic, lab, v, unit, col, f, word], i) => {
+          const C = 2 * Math.PI * 70;
+          const t = K.add(A, `<div class="tile" style="left:${20 + i * 330}px;top:136px;width:310px;height:392px;padding-top:24px">
+            <div style="position:relative;width:180px;height:180px;margin:0 auto">
+              <svg viewBox="0 0 180 180" width="180" height="180" style="position:absolute;left:0;top:0"><circle cx="90" cy="90" r="70" fill="none" stroke="#d9d4c4" stroke-width="20"/>
+              <circle class="rg" cx="90" cy="90" r="70" fill="none" stroke="${col}" stroke-width="20" stroke-linecap="round" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" transform="rotate(-90 90 90)"/></svg>
+              <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${I(ic, 82, "#0b1020", 2.2)}</div></div>
+            <b>${lab}</b><span class="v"><span class="nv">0</span><small>${unit}</small></span></div>`);
+          const t0 = B("e1", word) - 0.12;
+          pop(t, t0, { s: 0.6, y: 40 });
+          tl.to(t.querySelector(".rg"), { attr: { "stroke-dashoffset": (C * (1 - f)).toFixed(1) }, duration: 1.0, ease: "power2.out" }, t0 + 0.15);
+          const nv = t.querySelector(".nv");
+          K.drive(t0 + 0.15, 1.0, (u) => { const x = v * u; nv.textContent = v < 100 ? x.toFixed(1) : Math.round(x).toLocaleString("en-US"); }, "power2.out");
+        });
+        const days = ["จ", "อ", "พ", "พฤ", "ศ", "ส", "อา"], hs = [62, 80, 54, 92, 70, 86, 76];
+        const wk = K.add(A, `<div class="dcard" style="left:20px;top:552px;width:970px;height:180px">
+          <div class="txt" style="left:28px;top:44px;font-size:56px;color:#ff9f43">ทุกวัน</div>
+          ${days.map((d, i) => `<div class="abs wb" style="left:${250 + i * 102}px;top:${118 - hs[i]}px;width:62px;height:${hs[i]}px;border-radius:14px;background:${i === 6 ? "#ff9f43" : "#5ee7d0"};border:4px solid #070b18;transform-origin:50% 100%"></div>
+            <div class="abs" style="left:${236 + i * 102}px;top:120px;width:90px;text-align:center;font-size:34px;font-weight:800;line-height:1.3;color:#f4f1ea">${d}</div>`).join("")}</div>`);
+        tl.set(wk, { opacity: 0 }, 0);
+        pop(wk, B("e1", "ทุกวัน") - 0.35, { s: 0.9, y: 30 });
+        tl.fromTo(wk.querySelectorAll(".wb"), { scaleY: 0 }, { scaleY: 1, duration: 0.35, stagger: 0.06, ease: "back.out(1.8)" }, B("e1", "ทุกวัน") - 0.2);
+        // -> 120+ sports
+        const t2 = B("e2") - 0.1;
+        tl.to([A, b.querySelector(".tab")], { opacity: 0, y: -30, duration: 0.3 }, t2);
+        const Bl = K.add(b, `<div class="layer"></div>`);
+        const nN = K.add(Bl, `<div class="big" style="left:20px;width:520px;top:46px;text-align:right;font-size:210px">0+</div>`);
+        const nT = K.add(Bl, `<div class="txt" style="left:566px;top:76px;font-size:84px;line-height:1.2">โหมด<br><span class="acc">กีฬา</span></div>`);
+        [nN, nT].forEach((e) => tl.set(e, { opacity: 0 }, 0));
+        pop(nN, B("e2", "กว่า") - 0.3, { s: 0.6 }); pop(nT, B("e2", "กว่า") - 0.2, { s: 0.6 });
+        K.count(nN, 0, 120, B("e2", "กว่า") - 0.25, 1.1, 0, "+");
+        const sp = ["run", "walk", "bike", "hike", "yoga", "football", "basket", "badminton", "ski", "dumbbell", "rope", "dance", "golf", "boxing", "kettle", "climb", "stretch"];
+        for (let i = 0; i < 18; i++) {
+          const x = 20 + (i % 6) * 164, y = 300 + Math.floor(i / 6) * 146, cls = i % 5 === 0 ? " a" : i % 5 === 3 ? " b" : "";
+          const e = K.add(Bl, `<div class="sp${cls}" style="left:${x}px;top:${y}px">${i < 17 ? I(sp[i], 92, "#0b1020", 2) : `<span style="display:flex;gap:12px">${[0, 1, 2].map(() => `<i style="width:22px;height:22px;border-radius:50%;background:#0b1020;display:block"></i>`).join("")}</span>`}</div>`);
+          pop(e, B("e2") + 0.05 + i * 0.05, { s: 0.3, r: i % 2 ? 12 : -12 });
+        }
+      }
+
+      // ================= 7 SLEEP — hypnogram building through the night =================
+      { const b = TN.board("#st-sleep", { tab: "ดูการนอนเมื่อคืน", ic: "moon", c: "#9b8cff" });
+        const s0 = S("sleep");
+        const segs = [[1, 0.5], [2, 1.1], [1, 0.6], [2, 0.9], [1, 0.7], [0, 0.15], [1, 0.8], [2, 0.6], [1, 1.0], [0, 0.12], [1, 0.95], [0, 0.25]];
+        const tot = segs.reduce((a, s) => a + s[1], 0), PW = 700, ly = [62, 202, 342], cols = ["#ffb86b", "#7aa2ff", "#8f7bff"];
+        let xx = 0, bars = "";
+        segs.forEach(([l, d]) => { const w = (d / tot) * PW; bars += `<div class="abs" style="left:${xx.toFixed(1)}px;top:${ly[l] - 48}px;width:${(w + 1).toFixed(1)}px;height:96px;background:${cols[l]};border-top:5px solid #070b18;border-bottom:5px solid #070b18"></div>`; xx += w; });
+        const ch = K.add(b, `<div class="dcard" style="left:20px;top:130px;width:970px;height:600px">
+          <div class="txt" style="left:24px;top:${ly[0] - 30}px;font-size:44px;color:#ffb86b">ตื่น</div>
+          <div class="txt" style="left:24px;top:${ly[1] - 30}px;font-size:44px;color:#7aa2ff">หลับตื้น</div>
+          <div class="txt" style="left:24px;top:${ly[2] - 30}px;font-size:44px;color:#a99bff">หลับลึก</div>
+          ${ly.map((y) => `<div class="abs" style="left:230px;top:${y - 2}px;width:${PW}px;height:4px;background:rgba(255,255,255,.12)"></div>`).join("")}
+          <div class="abs" id="sl-plot" style="left:230px;top:0;width:${PW}px;height:420px;overflow:hidden"><div class="abs" style="left:0;top:0;width:${PW}px;height:420px">${bars}</div></div>
+          <div class="abs" style="left:230px;top:430px;width:${PW}px;height:6px;background:#f4f1ea;border-radius:3px"></div>
+          <div class="abs" style="left:158px;top:452px">${I("moon", 64, "#a99bff", 2.4)}</div>
+          <div class="txt" style="left:232px;top:458px;font-size:42px">23:00</div>
+          <div class="txt" style="left:530px;top:458px;font-size:42px">03:00</div>
+          <div class="txt" style="left:810px;top:458px;font-size:42px">07:00</div>
+          <div class="abs" style="left:870px;top:520px">${I("sun", 64, "#ffd36b", 2.4)}</div>
+          <div class="txt" style="left:232px;top:520px;font-size:40px;color:#9aa6cc">เมื่อคืน</div></div>`);
+        pop(ch, s0 + 0.1, { s: 0.92, y: 30 });
+        tl.fromTo("#sl-plot", { width: 0 }, { width: PW, duration: 1.7, ease: "power1.inOut" }, s0 + 0.3);
+      }
+
+      // ================= 8 FACES — watch face cycling + face thumbnails + 100+ counter =================
+      { const b = TN.board("#st-faces", { tab: "หน้าปัดเกิน 100 แบบ", ic: "grid", c: "#5ee7d0" });
+        const s0 = S("faces");
+        const w = TN.watch(b, { x: 354, y: 190, w: 300, inner: TN.face("analog") });
+        pop(w.e, s0 + 0.1, { s: 0.85 });
+        const fs = ["digital", "stripes", "rings", "sunset", "mono", "analog", "digital"];
+        const fe = fs.map((k) => K.add(w.scr, `<div class="fc">${TN.svgScreen(TN.face(k))}</div>`));
+        fe.forEach((e, i) => { tl.set(e, { opacity: 1 }, s0 + 0.35 + i * 0.28); if (i < fe.length - 1) tl.set(e, { opacity: 0 }, s0 + 0.35 + (i + 1) * 0.28 + 0.01); });
+        const tk = ["sunset", "rings", "mono", "stripes", "digital", "analog", "rings", "sunset"];
+        const pos = [[24, 140], [176, 230], [24, 380], [176, 470], [702, 140], [854, 230], [702, 380], [854, 470]];
+        tk.forEach((k, i) => { const e = K.add(b, `<div class="thumb" style="left:${pos[i][0]}px;top:${pos[i][1]}px">${TN.svgScreen(TN.face(k))}</div>`); pop(e, s0 + 0.2 + i * 0.09, { s: 0.3, r: i % 2 ? 14 : -14, r2: i % 2 ? 5 : -5 }); });
+        const c = K.add(b, `<div class="big" style="left:0;width:1008px;top:626px;text-align:center;font-size:110px"><span class="cn">0+</span> <span style="color:#f4f1ea;font-size:80px">แบบ</span></div>`);
+        tl.set(c, { opacity: 0 }, 0); pop(c, B("g1", "เกิน") - 0.25, { s: 0.6 });
+        const cn = c.querySelector(".cn");
+        K.drive(B("g1", "เกิน") - 0.2, 0.8, (u) => { cn.textContent = Math.round(100 * u) + "+"; }, "power2.out");
+      }
+
+      // ================= 9 COLOURS — 4-colour carousel with swatch dots =================
+      { const b = TN.board("#st-colors", { tab: "มี 4 สี", ic: "palette", c: "#ff8fb1" });
+        const s0 = S("colors");
+        K.add(b, `<div class="floor" style="left:300px;top:500px;width:420px;height:70px"></div>`);
+        const srcs = ["assets/user/watch_black.png", "assets/user/watch_silver.png", "assets/user/watch_gold.png", "assets/user/watch_rosegold.png"];
+        const ws = srcs.map((s) => K.add(b, `<img class="cw" src="${s}" style="filter:drop-shadow(14px 20px 0 rgba(5,8,20,.45))"/>`));
+        const dc = ["#1f2026", "#d9dde2", "#e8d8b8", "#f2c2c8"], nm = ["ดำ", "เงิน", "ทอง", "โรสโกลด์"], cx = [165, 385, 625, 845];
+        const dots = dc.map((c, i) => K.add(b, `<div class="dot" style="left:${cx[i] - 48}px;top:584px;background:${c}"></div>`));
+        const labs = nm.map((n, i) => K.add(b, `<div class="dlab" style="left:${cx[i] - 120}px;top:686px">${n}</div>`));
+        ws.forEach((e, i) => tl.set(e, { xPercent: -50, x: -390 + i * 260, scale: 0.55, opacity: 0, transformOrigin: "50% 60%" }, 0));
+        ws.forEach((e, i) => tl.to(e, { opacity: 1, duration: 0.3, ease: "power1.out" }, s0 + 0.15 + i * 0.08));
+        ws.forEach((e, i) => tl.fromTo(e, { y: 60 }, { y: 0, duration: 0.4, ease: "back.out(2)", immediateRender: false }, s0 + 0.15 + i * 0.08));
+        dots.forEach((d, i) => pop(d, B("g2", "4 สี") + i * 0.07, { s: 0.3 }));
+        labs.forEach((d, i) => tl.to(d, { opacity: 0.55, duration: 0.2 }, B("g2", "4 สี") + i * 0.07));
+        const tt = [Math.min(B("g2", "ดำ"), B("g2") + 0.9), B("g2", "เงิน"), B("g2", "ทอง"), B("g2", "โรสโกลด์")];
+        tt.forEach((t, a) => {
+          ws.forEach((e, j) => tl.to(e, { x: (j - a) * 330, scale: j === a ? 1 : 0.56, opacity: j === a ? 1 : 0.5, zIndex: j === a ? 3 : 1, duration: 0.42, ease: "back.out(1.3)" }, t - 0.08));
+          dots.forEach((d, j) => tl.to(d, { scale: j === a ? 1.22 : 1, borderColor: j === a ? "#f4b434" : "#070b18", duration: 0.25 }, t - 0.08));
+          labs.forEach((d, j) => tl.to(d, { opacity: j === a ? 1 : 0.55, color: j === a ? "#f4b434" : "#f4f1ea", scale: j === a ? 1.12 : 1, duration: 0.25 }, t - 0.08));
+        });
+      }
+
+      // ================= 10 BATTERY — 700mAh cell filling + 8–15 day calendar; then honest use comparison =================
+      { const b = TN.board("#st-batt", { tab: "แบตอึด", ic: "batt", c: "#9be15d" });
+        const tA = B("h1", "700mAh") - 0.15, tC = B("h1", "8–15") - 0.2, t2 = B("h2", "เปิดจอบ่อย") - 0.3;
+        const A = K.add(b, `<div class="layer"></div>`);
+        K.add(A, `<div class="abs" style="left:135px;top:128px;width:100px;height:34px;border-radius:12px 12px 0 0;background:#070b18"></div>`);
+        const bt = K.add(A, `<div class="bat" style="left:60px;top:158px;width:250px;height:470px"><div class="fill"></div>
+          <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center">
+          <div class="big" id="bt-n" style="position:static;font-size:104px;color:#fff">0</div><div style="font-size:52px;font-weight:800;line-height:1.3;color:#fff;-webkit-text-stroke:6px #070b18;paint-order:stroke fill">mAh</div></div></div>`);
+        const fill = bt.querySelector(".fill");
+        tl.fromTo(fill, { scaleY: 0.04 }, { scaleY: 1, duration: 1.1, ease: "power2.out" }, tA);
+        K.count(bt.querySelector("#bt-n"), 0, 700, tA, 1.1);
+        let cells = "";
+        for (let d = 1; d <= 15; d++) cells += `<div class="cell" style="left:${32 + ((d - 1) % 5) * 116}px;top:${150 + Math.floor((d - 1) / 5) * 104}px">${d}</div>`;
+        const cal = K.add(A, `<div class="tcard" style="left:352px;top:128px;width:640px;height:560px">
+          <div class="big" style="left:0;width:630px;top:8px;text-align:center;font-size:118px;color:#2a9d4b;-webkit-text-stroke:0">8–15 <span style="font-size:84px;color:#0b1020">วัน</span></div>
+          ${cells}<div class="txt" style="left:0;width:630px;top:470px;text-align:center;font-size:46px;color:#0b1020">แล้วแต่การใช้งาน</div></div>`);
+        tl.set(cal, { opacity: 0 }, 0); pop(cal, tC - 0.1, { s: 0.85, y: 30 });
+        cal.querySelectorAll(".cell").forEach((c, i) => tl.to(c, i < 8 ? { backgroundColor: "#2ecc71", color: "#ffffff", duration: 0.12 } : { backgroundColor: "#bdf0c9", borderStyle: "dashed", duration: 0.12 }, tC + 0.15 + i * 0.075));
+        // honest note: screen-on a lot = drains faster
+        tl.to([A, b.querySelector(".tab")], { opacity: 0, duration: 0.25 }, t2);
+        const Bl = K.add(b, `<div class="layer" style="opacity:0"></div>`);
+        K.add(Bl, `<div class="txt" style="left:0;width:1008px;top:40px;text-align:center;font-size:64px"><span style="display:inline-flex;align-items:center;gap:16px">${I("warn", 78, "#ff7a6b", 2.6)}<span style="color:#ff7a6b">เปิดจอบ่อย</span> = หมดไวขึ้น</span></div>`);
+        K.add(Bl, `<div class="txt" style="left:40px;top:186px;font-size:52px;display:flex;align-items:center;gap:14px">${I("moon", 60, "#9be15d", 2.4)}ใช้น้อย</div>`);
+        const f1 = K.add(Bl, `<div class="track" style="left:40px;top:262px;width:930px"><div class="fl" style="background:linear-gradient(90deg,#2ecc71,#9be15d)"></div></div>`);
+        K.add(Bl, `<div class="txt" style="left:40px;top:396px;font-size:52px;display:flex;align-items:center;gap:14px">${I("sun", 60, "#ff7a6b", 2.4)}เปิดจอบ่อย</div>`);
+        const f2 = K.add(Bl, `<div class="track" style="left:40px;top:472px;width:930px"><div class="fl" style="background:linear-gradient(90deg,#ff7a6b,#ffb86b)"></div></div>`);
+        K.add(Bl, `<div class="abs" style="left:${40 + 930 * 8 / 15 - 3}px;top:250px;width:6px;height:340px;background:rgba(244,241,234,.5)"></div>`);
+        K.add(Bl, `<div class="txt" style="left:${40 + 930 * 8 / 15 - 90}px;width:180px;top:600px;text-align:center;font-size:48px">8 วัน</div>`);
+        K.add(Bl, `<div class="txt" style="left:790px;width:180px;top:600px;text-align:right;font-size:48px">15 วัน</div>`);
+        tl.to(Bl, { opacity: 1, duration: 0.25 }, t2 + 0.1);
+        tl.fromTo(f1.firstChild, { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "power2.out" }, t2 + 0.2);
+        tl.fromTo(f2.firstChild, { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "power2.out" }, t2 + 0.35);
+        tl.to(f2.firstChild, { scaleX: 8 / 15, duration: 0.7, ease: "power2.inOut" }, B("h2", "หมดไว") - 0.2);
+      }
+
+      // ================= 11 CHARGE — magnetic puck snaps onto the 2 pins, battery charges =================
+      { const b = TN.board("#st-charge", { tab: "ชาร์จแม่เหล็ก", ic: "magnet", c: "#4fd1ff" });
+        const s0 = S("charge"), tS = B("h3", "แปะ");
+        const wb = K.add(b, `<div class="abs" style="left:90px;top:150px;width:330px;height:470px"></div>`);
+        K.add(wb, `<div class="abs" style="left:19%;width:62%;top:0;height:90px;border-radius:26px 26px 0 0;border:5px solid #070b18;background:linear-gradient(90deg,#15171d,#30333d 50%,#15171d)"></div>`);
+        K.add(wb, `<div class="abs" style="left:19%;width:62%;top:380px;height:90px;border-radius:0 0 26px 26px;border:5px solid #070b18;background:linear-gradient(90deg,#15171d,#30333d 50%,#15171d)"></div>`);
+        K.add(wb, `<div class="wback" style="left:0;top:40px;width:330px;height:390px">
+          <div class="abs" style="left:65px;top:70px;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle,#4a5064 0%,#2a2e3a 70%);border:6px solid #070b18;box-shadow:inset 0 0 0 10px #8a91a6"></div>
+          <div class="abs" style="left:132px;top:136px;width:56px;height:56px;border-radius:50%;background:#1a1d27;border:5px solid #070b18"></div>
+          <div class="pin" style="left:118px;top:300px"></div><div class="pin" style="left:172px;top:300px"></div></div>`);
+        pop(wb, s0 + 0.1, { s: 0.85, y: 30 });
+        const pk = K.add(b, `<div class="abs" style="left:182px;top:436px;width:170px;height:84px">
+          <div class="abs" style="left:150px;top:24px;width:900px;height:36px;background:#e9edf5;border:5px solid #070b18;border-radius:18px"></div>
+          <div class="abs" style="left:0;top:0;width:170px;height:84px;border-radius:26px;background:#f4f6fb;border:6px solid #070b18;box-shadow:0 6px 0 #070b18"></div>
+          <div class="abs" style="left:52px;top:28px;width:22px;height:22px;border-radius:50%;background:#f4c542;border:4px solid #070b18"></div>
+          <div class="abs" style="left:96px;top:28px;width:22px;height:22px;border-radius:50%;background:#f4c542;border:4px solid #070b18"></div></div>`);
+        tl.fromTo(pk, { x: 760 }, { x: 0, duration: 0.35, ease: "power3.in" }, tS - 0.35);
+        tl.fromTo(pk, { scale: 1.08 }, { scale: 1, duration: 0.25, ease: "back.out(3)", immediateRender: false }, tS);
+        const mg = K.add(b, `<svg viewBox="0 0 1008 748" style="position:absolute;left:0;top:0;width:1008px;height:748px;opacity:0">
+          ${[40, 75, 110].map((r) => `<path d="M${267 - r} ${478 - r * 0.2} A${r} ${r} 0 0 1 ${267 + r} ${478 - r * 0.2}" stroke="#4fd1ff" stroke-width="9" fill="none" stroke-linecap="round"/>`).join("")}</svg>`);
+        tl.fromTo(mg, { opacity: 0, scale: 0.6, transformOrigin: "267px 478px" }, { opacity: 1, scale: 1.1, duration: 0.25 }, tS);
+        tl.to(mg, { opacity: 0, duration: 0.4 }, tS + 0.5);
+        const snap = K.add(b, `<div class="txt" style="left:110px;top:118px;font-size:54px;color:#4fd1ff;-webkit-text-stroke:7px #070b18;paint-order:stroke fill;opacity:0;z-index:3">แปะปุ๊บติด!</div>`);
+        tl.fromTo(snap, { opacity: 0, scale: 1.7, rotation: -10 }, { opacity: 1, scale: 1, rotation: -6, duration: 0.28, ease: "back.out(2.4)" }, tS + 0.05);
+        const bc = K.add(b, `<div class="tcard" style="left:540px;top:130px;width:450px;height:290px">
+          <div class="abs" style="left:60px;top:44px;width:290px;height:130px;border:8px solid #070b18;border-radius:28px;overflow:hidden;background:#dfe6ef"><div class="abs" id="cg-f" style="left:0;top:0;bottom:0;width:100%;background:linear-gradient(90deg,#2ecc71,#9be15d);transform-origin:0 50%"></div>
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center">${BOLT}</div></div>
+          <div class="abs" style="left:350px;top:84px;width:24px;height:50px;border-radius:0 10px 10px 0;background:#070b18"></div>
+          <div class="txt" style="left:0;width:440px;top:192px;text-align:center;font-size:48px;color:#0b1020">ชาร์จราว 3.5 ชม.</div></div>`);
+        tl.set(bc, { opacity: 0 }, 0); pop(bc, tS + 0.1, { s: 0.7 });
+        tl.fromTo("#cg-f", { scaleX: 0.08 }, { scaleX: 1, duration: 1.3, ease: "power1.inOut" }, tS + 0.3);
+        const mc = K.add(b, `<div class="tcard" style="left:540px;top:560px;width:450px;height:130px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:54px;font-weight:800;line-height:1.3">${I("magnet", 70, "#e0473c", 2.4)}แม่เหล็ก 2 ขา</div>`);
+        tl.set(mc, { opacity: 0 }, 0); pop(mc, B("h3", "แม่เหล็ก") - 0.1, { s: 0.7, y: 20 });
+      }
+
+      // ================= 12 END — colour line-up, recap chips, basket button tapped =================
+      { const b = TN.board("#st-end", { c: "#f4b434" });
+        const s0 = S("end");
+        const gl = K.add(b, `<div class="glow2" style="left:200px;top:-20px;width:620px;height:560px"></div>`);
+        K.add(b, `<div class="floor" style="left:280px;top:405px;width:460px;height:70px"></div>`);
+        const sv = K.add(b, `<img src="assets/user/watch_silver.png" style="position:absolute;left:30px;top:80px;height:330px"/>`);
+        const gd = K.add(b, `<img src="assets/user/watch_gold.png" style="position:absolute;left:640px;top:80px;height:330px"/>`);
+        const bk = K.add(b, `<img src="assets/user/watch_black.png" style="position:absolute;left:290px;top:24px;height:430px;filter:drop-shadow(16px 22px 0 rgba(5,8,20,.5))"/>`);
+        tl.fromTo(sv, { opacity: 0, x: 120, rotation: 0 }, { opacity: 0.95, x: 0, rotation: -12, duration: 0.5, ease: "back.out(1.6)" }, s0 + 0.2);
+        tl.fromTo(gd, { opacity: 0, x: -120, rotation: 0 }, { opacity: 0.95, x: 0, rotation: 12, duration: 0.5, ease: "back.out(1.6)" }, s0 + 0.2);
+        tl.fromTo(bk, { opacity: 0, y: 50, scale: 0.85 }, { opacity: 1, y: 0, scale: 1, duration: 0.5, ease: "back.out(1.6)" }, s0 + 0.1);
+        tl.to(bk, { scale: 1.05, duration: D("end") - 0.6, ease: "none" }, s0 + 0.6);
+        tl.fromTo(gl, { opacity: 0 }, { opacity: 1, duration: 0.8 }, s0 + 0.1);
+        const rc = [["phone", "รับสาย"], ["chat", "แชทเด้ง"], ["run", "120+ กีฬา"], ["batt", "8–15 วัน"]];
+        rc.forEach(([ic, t], i) => { const e = K.add(b, `<div class="rc" style="left:${14 + i * 246}px">${I(ic, 46, "#0b1020", 2.4)}${t}</div>`); pop(e, s0 + 0.45 + i * 0.12, { s: 0.5, y: 20 }); });
+        const cart = K.add(b, `<div class="cartbtn">${I("cart", 70, "#fff", 2.6)}กดตะกร้าเลย</div>`);
+        const tp = K.add(b, `<div class="tap2" style="left:560px;top:668px"></div>`);
+        const tc = B("i1", "กดตะกร้า");
+        K.show(cart, tc - 0.15);
+        pulse(cart, tc + 0.5, 3, 1.07, 0.4);
+        tl.fromTo(tp, { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1.1, duration: 0.2 }, tc + 0.35);
+        tl.to(tp, { opacity: 0, duration: 0.3 }, tc + 0.65);
+      }
+
+      // ---------- presenter + karaoke subtitles ----------
+      Presenter(tl, { enter: 0 });
+      gsap.getTweensOf("#p-wrap").forEach((tw) => tw.kill());
+      tl.fromTo("#p-wrap", { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.01 }, 0);   // presenter already on screen at frame 0
+      M.subtitles();
+      // hook line fully readable at frame 0 (no word-by-word pop for line 1)
+      { const c0 = Q("#cap-0"), ws = [...c0.querySelectorAll(".w")];
+        [c0, ...ws].forEach((e) => gsap.getTweensOf(e).forEach((tw) => tw.kill()));
+        tl.fromTo(c0, { opacity: 1, y: 0 }, { opacity: 1, y: 0, duration: 0.01 }, 0);
+        tl.fromTo(ws, { opacity: 1, y: 0, scale: 1 }, { opacity: 1, y: 0, scale: 1, duration: 0.01 }, 0);
+        tl.set(c0, { opacity: 0 }, CAP[0].end); }
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

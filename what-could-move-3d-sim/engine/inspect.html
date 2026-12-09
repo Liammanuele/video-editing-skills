@@ -1,0 +1,31 @@
+<!doctype html><html><head><meta charset="utf-8"><style>body{margin:0;background:#000}</style>
+<script type="importmap">{"imports":{"three":"./lib/three/build/three.module.js","three/addons/":"./lib/three/examples/jsm/"}}</script>
+</head><body><script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+const R = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); R.setSize(800, 800); document.body.appendChild(R.domElement);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace; R.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#9fc4e8');
+const pm = new THREE.PMREMGenerator(R);
+const hdr = await new RGBELoader().loadAsync('models/royal_esplanade_1k.hdr'); scene.environment = pm.fromEquirectangular(hdr).texture;
+const sun = new THREE.DirectionalLight('#fff', 2); sun.position.set(5, 10, 6); scene.add(sun);
+const L = new GLTFLoader(); L.setMeshoptDecoder(MeshoptDecoder);
+const cam = new THREE.PerspectiveCamera(30, 1, .01, 5000);
+window.insp = async (url, only) => {
+  const g = await L.loadAsync(url); const root = g.scene; if (only) { root.updateMatrixWorld(true); const keep=[]; root.traverse(o => { if (o.isMesh && only.includes(o.name)) keep.push(o); }); root.traverse(o => { if (o.isMesh) o.visible = keep.includes(o); }); } scene.add(root); root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(root, true); if (only) { bb.makeEmpty(); root.traverse(o => { if (o.isMesh && o.visible) bb.expandByObject(o); }); } const sz = bb.getSize(new THREE.Vector3()), c = bb.getCenter(new THREE.Vector3());
+  let tris = 0, meshes = 0, skinned = 0; const names = [], mats = new Set();
+  root.traverse(o => { if (o.isMesh) { meshes++; if (o.isSkinnedMesh) skinned++; const gg = o.geometry; tris += (gg.index ? gg.index.count : gg.attributes.position.count) / 3; (Array.isArray(o.material) ? o.material : [o.material]).forEach(m => mats.add(m.type + ':' + (m.name || '') + (m.map ? '+map' : ''))); } if (names.length < 60) names.push((o.isMesh ? 'M ' : o.isBone ? 'B ' : '  ') + o.name); });
+  const out = {};
+  const r = Math.max(sz.x, sz.y, sz.z);
+  const views = [[1, .5, 1.3], [0, 0, 1], [1, 0, 0]];
+  for (let i = 0; i < 3; i++) { const v = new THREE.Vector3(...views[i]).normalize().multiplyScalar(r * 2.2); cam.position.copy(c).add(v); cam.near = r / 100; cam.far = r * 20; cam.updateProjectionMatrix(); cam.lookAt(c); R.render(scene, cam); out['v' + i] = R.domElement.toDataURL('image/jpeg', .85); }
+  scene.remove(root);
+  return { size: sz.toArray().map(v => +v.toFixed(3)), center: c.toArray().map(v => +v.toFixed(3)), tris, meshes, skinned, anims: g.animations.map(a => a.name + ':' + a.duration.toFixed(1)), mats: [...mats].slice(0, 20), names, ...out };
+};
+window.probe = async (url) => { const g = await L.loadAsync(url); const root = g.scene; root.updateMatrixWorld(true); const out = [];
+  root.traverse(o => { if (o.isMesh) { const b = new THREE.Box3().setFromObject(o); const gg = o.geometry; out.push({ n: o.name, tris: (gg.index ? gg.index.count : gg.attributes.position.count) / 3, min: b.min.toArray().map(v => +v.toFixed(2)), max: b.max.toArray().map(v => +v.toFixed(2)), mat: o.material.name }); } }); return out; };
+window.ok = true;
+</script></body></html>
