@@ -25,8 +25,8 @@ winget install Git.Git OpenJS.NodeJS.LTS Python.Python.3.12 Gyan.FFmpeg GitHub.c
 ### แบบ ข — ล็อกอินบัญชี GitHub เดียวกัน (ง่ายสุด แต่เห็นทุกเครื่องที่ล็อกอิน)
 ```powershell
 gh auth login
-gh repo clone Liammanuele/video-editing-skills $HOMEideo-editing-skills
-powershell -ExecutionPolicy Bypass -File $HOMEideo-editing-skills\install.ps1
+gh repo clone Liammanuele/video-editing-skills $HOME\video-editing-skills
+powershell -ExecutionPolicy Bypass -File $HOME\video-editing-skills\install.ps1
 ```
 
 ### แบบ ค — โหลดเป็น zip
