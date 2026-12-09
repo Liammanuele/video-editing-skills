@@ -1,14 +1,42 @@
-# Video editing skills (private backup)
+# Video editing skills (ส่วนตัว — ไว้ย้ายเครื่องทำงาน)
 
 สกิลตัดต่อ/ทำคลิปทั้งหมดของ Claude Code (คัดลอกจาก `~/.claude/skills`) — 28 สกิล
 วันที่สำรอง: 2026-12-09
 
 > **ส่วนตัวเท่านั้น** สกิลที่ซื้อมา (tadmaipen.com, videos.genhaha.com) มีเงื่อนไขห้ามขายต่อหรือแจกจ่าย — ห้ามเปิด repo นี้เป็นสาธารณะหรือแชร์ให้คนอื่น
 
-## วิธีใช้
-คัดลอกโฟลเดอร์สกิลที่ต้องการไปไว้ที่ `~/.claude/skills/` แล้วติดตั้ง `node_modules` ใหม่เองตามไฟล์ SETUP/README ของแต่ละสกิล (ไม่ได้อัปขึ้นมา)
+## ลงสกิลบนเครื่องใหม่
 
-ไม่มีใน repo: `node_modules`, ไฟล์ `.bak`, คีย์ API ใดๆ (ใช้ตัวแปร env เช่น `ELEVENLABS_API_KEY` บนเครื่อง)
+ต้องมีก่อน (ลงครั้งเดียวต่อเครื่อง): Git, Node.js, Python 3.10+, FFmpeg
+```powershell
+winget install Git.Git OpenJS.NodeJS.LTS Python.Python.3.12 Gyan.FFmpeg GitHub.cli
+```
+
+### แบบ ก — เลือกได้ทีละเครื่อง (แนะนำ)
+แต่ละเครื่องมี "กุญแจ" ของตัวเอง อ่านได้อย่างเดียว อยากเลิกให้เครื่องไหนเห็น ก็ลบกุญแจของเครื่องนั้น
+1. เอาไฟล์ `add-machine.ps1` ไปไว้ที่เครื่องใหม่ (USB / LINE / Drive)
+2. คลิกขวาที่ไฟล์ → Run with PowerShell
+3. หน้าจอจะขึ้นลิงก์ + กุญแจ (ก๊อปให้แล้ว) → เปิดลิงก์ ตั้งชื่อตามเครื่อง วางกุญแจ กด Add key (ไม่ต้องติ๊ก write access) → กลับมากด Enter
+4. รอมันโหลดและลงสกิลให้เอง → เปิด Claude Code ใหม่
+
+อัปเดตเครื่องนั้นทีหลัง: รัน `add-machine.ps1` อีกครั้ง
+ถอนสิทธิ์เครื่อง: หน้า repo → Settings → Deploy keys → ลบชื่อเครื่องนั้น
+
+### แบบ ข — ล็อกอินบัญชี GitHub เดียวกัน (ง่ายสุด แต่เห็นทุกเครื่องที่ล็อกอิน)
+```powershell
+gh auth login
+gh repo clone Liammanuele/video-editing-skills $HOMEideo-editing-skills
+powershell -ExecutionPolicy Bypass -File $HOMEideo-editing-skills\install.ps1
+```
+
+### แบบ ค — โหลดเป็น zip
+ล็อกอิน GitHub บนเว็บ → หน้า repo → ปุ่ม Code → Download ZIP → แตกไฟล์ → คลิกขวา `install.ps1` → Run with PowerShell
+
+### หลังลงเสร็จ
+คีย์ต่างๆ ไม่ได้อยู่ใน repo นี้ ต้องตั้งใหม่บนเครื่องนั้นเอง เช่น `setx ELEVENLABS_API_KEY "..."`
+`install.ps1` จะ: ก๊อปสกิลไป `~/.claude/skills` + ลง `npm` (playwright, three) + `playwright chromium` + แพ็กเกจ Python (edge-tts, numpy, scipy, pillow, pythainlp, soundfile)
+
+ไม่มีใน repo: `node_modules`, ไฟล์ `.bak`, คีย์ API ใดๆ
 
 ## รายการสกิล
 | สกิล | ที่มา | ทำอะไร |
